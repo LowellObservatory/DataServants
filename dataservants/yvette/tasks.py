@@ -19,6 +19,9 @@ from ligmos import utils
 from . import filehashing
 
 
+# args/hfname/debug: documented placeholder for the planned directory
+#   cleaning API; the signature is the point.
+# pylint: disable-next=unused-argument
 def cleanActions(args, hfname, debug=False):
     """Placeholder for the directory cleaning logic (not yet implemented).
 

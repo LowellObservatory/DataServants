@@ -17,6 +17,10 @@ import numpy as np
 from ligmos import utils
 
 
+# debug is part of the action API convention (the driver calls this
+#   with debug=), so the name can't change; it is intentionally unused
+#   while superdebug is hardcoded off below.
+# pylint: disable-next=unused-argument
 def actionPing(iobj, db=None, debug=False):
     """Ping a remote machine and record its response.
 

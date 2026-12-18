@@ -15,11 +15,11 @@ simple XML payloads.
 """
 
 
-def amqStats(msg):
+def amqStats(_msg):
     """Handler for AMQ stats messages.
 
     Currently a stub that does nothing with the message.
 
     Args:
-        msg: The message body.
+        _msg: The message body (unused while this is a stub).
     """

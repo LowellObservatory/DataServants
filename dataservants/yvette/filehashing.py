@@ -111,6 +111,9 @@ def getListFilesSizes(mdir, filetype="*.fits", debug=False):
     return ff, sizes
 
 
+# flist/htype/bsize/debug: documented placeholder for the planned
+#   mismatch-check API; the signature is the point.
+# pylint: disable-next=unused-argument
 def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
     """Placeholder for checking hash mismatches (not yet implemented).
 

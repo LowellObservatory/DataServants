@@ -23,6 +23,9 @@ import datetime as dt
 from ligmos import utils
 
 
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_LOIS).
+# pylint: disable-next=unused-argument
 def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     """Parse one LOIS log line and store any photometry it contains.
 

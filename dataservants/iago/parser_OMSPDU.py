@@ -19,7 +19,10 @@ packets tagged per card IP, port, type, and axis.
 from ligmos import utils
 
 
-def parserStageResult(hed, msg, db=None, schema=None):
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_OMSPDU).
+# pylint: disable-next=unused-argument
+def parserStageResult(_, msg, db=None, schema=None):
     """Parse one OMS card reply and store it.
 
     The message is ``IP:PORT <omsMsg> [flags]``. Three shapes are
@@ -44,7 +47,8 @@ def parserStageResult(hed, msg, db=None, schema=None):
     queries simpler.
 
     Args:
-        hed: Message headers dict; the timestamp is unused.
+        _: Message headers dict; unused. Kept for compatibility with
+            the consumer call signature.
         msg: The OMS card message, ``IP:PORT <reply> [flags]``.
         db: Database connection with a ``singleCommit`` method (e.g. an
             InfluxDB handle) and a ``tablename`` attribute. Packets are
@@ -266,6 +270,9 @@ def parserStageResult(hed, msg, db=None, schema=None):
             db.singleCommit(packets, table=db.tablename, close=True)
 
 
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_OMSPDU).
+# pylint: disable-next=unused-argument
 def parserPDU(_, msg, db=None, schema=None):
     """Parse one PDU status message and store it.
 
