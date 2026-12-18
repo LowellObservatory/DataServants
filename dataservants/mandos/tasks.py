@@ -62,7 +62,7 @@ def cleanRemote(eSSH, baseYcmd, args, iobj):
     ldircheck = utils.files.checkDir(iobj.destdir)
     if ldircheck[0] is False:
         print("--> Local destination directory unreachable! Aborting!")
-        return None
+        return
 
     print("--> Defining custom action set for cleaning old files...")
 
@@ -119,13 +119,10 @@ def cleanRemote(eSSH, baseYcmd, args, iobj):
         #   data shenanigans or corruption and do nothing else.
         #   Just check that it wasn't an empty result first
         if vans != {}:
-            if vans['HashChecks']['DifferentFiles'] == []:
-                good = True
-            else:
-                # TODO:
-                # Possibly have Yvette re-make the file hash on her side
-                #   after some sensible checks of filesize/date/time???
-                good = False
+            # TODO:
+            # Possibly have Yvette re-make the file hash on her side
+            #   after some sensible checks of filesize/date/time???
+            good = vans['HashChecks']['DifferentFiles'] == []
 
             # If Yvette checks out internally, get her hash file and compare
             #   it to the local files
@@ -171,7 +168,7 @@ def cleanRemote(eSSH, baseYcmd, args, iobj):
                             # print(lhash)
                             # If lhashes == {}} then we haven't made them yet
                             #   ... so do that and write the file
-                            if lhash == {}:
+                            if not lhash:
                                 lhash = yH.makeManifest(sldirrp,
                                                         htype=args.hashtype,
                                                         filetype=iobj.filemask,
@@ -191,9 +188,9 @@ def cleanRemote(eSSH, baseYcmd, args, iobj):
 
                             # Compare the remote ones against our local ones
                             deletable = True
-                            for key in rhash.keys():
+                            for key, rval in rhash.items():
                                 try:
-                                    comp = rhash[key] == lhash[key]
+                                    comp = rval == lhash[key]
                                     if comp is False:
                                         # A file failed its hash check!
                                         deletable = False

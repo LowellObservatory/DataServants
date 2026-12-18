@@ -76,7 +76,7 @@ def checkFile(fname, last, startpos):
         read = True
 
     if read is True:
-        with open(fname, mode='r') as f:
+        with open(fname, mode='r', encoding='utf-8') as f:
             f.seek(startpos)
             nlines = f.readlines()
             endpos = f.tell()

@@ -178,7 +178,7 @@ def beginTidying(noprint=False):
         else:
             print("%s doesn't exist or isnt' readable" % (args.dir))
 
-    if rjson != {} and noprint is False:
+    if rjson and noprint is False:
         print(json.dumps(rjson))
 
     return rjson

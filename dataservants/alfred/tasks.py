@@ -78,7 +78,7 @@ def actionPing(iobj, db=None, debug=False):
 
     if superdebug is True:
         print(packet)
-    if packet != []:
+    if packet:
         if db is not None:
             # Actually commit the packet. singleCommit opens it,
             #   writes the packet, and then optionally closes it.

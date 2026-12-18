@@ -259,7 +259,7 @@ def parserStageResult(hed, msg, db=None, schema=None):
         # print(msg.strip())
         print(packets)
 
-    if packets != []:
+    if packets:
         # Actually commit the packet. singleCommit opens it,
         #   writes the packet, and then optionally closes it.
         if db is not None:

@@ -105,7 +105,7 @@ def aagcloudwatcher(msg,
                 fields.update({col: val})
 
     root = {rootname: fields}
-    if fields != {}:
+    if fields:
         npacket = xmld.unparse(root, pretty=True)
     else:
         npacket = None

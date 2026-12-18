@@ -122,7 +122,6 @@ def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
     """
-    pass
 
 
 def makeManifest(mdir, htype='xx64', bsize=2**25,
@@ -196,7 +195,7 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
         existingHashes = {}
 
     unq = []
-    if existingHashes == {}:
+    if not existingHashes:
         unq = ff
     else:
         # Check to see if the list of files found is different than the ones
@@ -238,8 +237,8 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
     if fullpath is True:
         returnDict = existingHashes
     else:
-        for fkey in existingHashes:
-            returnDict.update({basename(fkey): existingHashes[fkey]})
+        for fkey, fval in existingHashes.items():
+            returnDict.update({basename(fkey): fval})
 
     return returnDict
 
@@ -292,8 +291,7 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
     # Record the number of files found matching given filetype
     if ff is None:
         return nfound, fpmissing, nohash, mismatch
-    else:
-        nfound = len(ff)
+    nfound = len(ff)
 
     # Read in the existing hash file
     hfname = mdir + "/AListofHashes." + htype

@@ -84,9 +84,9 @@ def prepWU(config, vals, tstamp):
                "baromin": "mtAdjBaromPress"}
 
     toJSON = {}
-    for key in allkeys:
+    for key, vkey in allkeys.items():
         try:
-            toJSON.update({key: float(vals[allkeys[key]])})
+            toJSON.update({key: float(vals[vkey])})
         except KeyError:
             print("FAILED TO FIND KEY %s" % (key))
 
@@ -155,8 +155,7 @@ def parseColumbia(msg, returnDict=False):
         # We return valdict here because the station name is unimportant
         #   for what this will be used for (e.g. republishing online)
         return npacket, valdict
-    else:
-        return npacket
+    return npacket
 
 
 def parseMeteobridge(msg,
@@ -201,12 +200,12 @@ def parseMeteobridge(msg,
                         "WIND": "WindGauge"}
 
             allXMLs = {}
-            for meas in valueMap:
+            for meas, gauge in valueMap.items():
                 valdict = {}
                 # Store each section as its own XML packet because each one
                 #   has its own timestamp, so this lets us store them in the
                 #   database with the right timestamps each time
-                baseKey = "%s_%s" % (stationName, valueMap[meas])
+                baseKey = "%s_%s" % (stationName, gauge)
                 print("baseKey:", baseKey)
                 try:
                     vals = pdict[meas]
@@ -244,7 +243,7 @@ def parseMeteobridge(msg,
                 # print(valdict)
                 npacket = xmld.unparse(valdict, pretty=True)
                 # print(npacket)
-                allXMLs.update({valueMap[meas].lower(): npacket})
+                allXMLs.update({gauge.lower(): npacket})
     else:
         allXMLs = {}
 
@@ -322,11 +321,11 @@ def parseVirtualWeatherStation(msg,
         fields = {"timestampdt": dtobj_aware,
                   "influx_ts_s": round(dtobj_aware.timestamp())}
 
-        for each in storageMap:
-            fields.update({storageMap[each]: float(allfields[each])})
+        for idx, name in storageMap.items():
+            fields.update({name: float(allfields[idx])})
 
     root = {rootname: fields}
-    if fields != {}:
+    if fields:
         npacket = xmld.unparse(root, pretty=True)
 
     return npacket

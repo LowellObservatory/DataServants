@@ -27,7 +27,7 @@ jobs:
   # Pylint gate, same shape as ligmos's: the package only (top-level
   # driver scripts excluded), config in ./pylintrc. Note: unlike ligmos
   # (10.00/10), the DataServants baseline at introduction is 9.16/10, so
-  # this job fails until the ~56 findings are cleared.
+  # this job fails until the 67 findings are cleared.
   pylint:
     runs-on: ubuntu-latest
     steps:

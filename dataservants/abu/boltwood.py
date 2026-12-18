@@ -176,7 +176,7 @@ def boltwood_clarityii(msg,
             fields.update({"skyTemp": realSkyTemp})
 
     root = {rootname: fields}
-    if fields != {}:
+    if fields:
         npacket = xmld.unparse(root, pretty=True)
 
     return npacket

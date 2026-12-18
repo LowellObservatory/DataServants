@@ -14,8 +14,6 @@ These are complex actions that usually involve Yvette, in addition
 to some extra processing logic to make sure things are all ok.
 """
 
-import datetime as dt
-
 from ligmos import utils
 from .. import yvette
 
@@ -38,9 +36,6 @@ def buttleData(eSSH, baseYcmd, args, iobj):
         iobj: InstrumentHost instance for the target (host, user,
             srcdir, destdir).
     """
-    # For debugging alarms
-    startt = dt.datetime.utcnow()
-
     # Rename to control line length
     yR = yvette.remote
 

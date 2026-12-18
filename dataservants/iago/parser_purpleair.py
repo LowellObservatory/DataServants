@@ -100,7 +100,6 @@ def parserPurpleAir(rP, db=None):
         was not parsed (unknown device type or an error occurred).
     """
     # rP == [meas, ts, timeprec, fields]
-    meas = rP[0]
     ts = rP[1]
     timeprec = rP[2]
     rjson = rP[3]
@@ -153,7 +152,7 @@ def parserPurpleAir(rP, db=None):
             print("Well shit")
             print(str(err))
 
-        if allSets != {}:
+        if allSets:
             purpleDBprep(ts, timeprec, allSets, db=db)
 
     return allSets

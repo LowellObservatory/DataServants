@@ -14,8 +14,6 @@ Holds the handlers for the broker topics Abu subscribes to that are not
 simple XML payloads.
 """
 
-from .helpers import xmlParserCatcher
-
 
 def amqStats(msg):
     """Handler for AMQ stats messages.
@@ -25,4 +23,3 @@ def amqStats(msg):
     Args:
         msg: The message body.
     """
-    pass
