@@ -1,3 +1,17 @@
+"""Manual debugging script for the standard connection boilerplate.
+
+Replays, at import time, the usual servant setup dance: parse
+``./abu.conf`` with the sneakyTarget config class, build an AMQ
+listener, query all configured topics, and establish the ActiveMQ
+broker and InfluxDB connections (then verify the connections are
+still up).
+
+Because essentially everything in here runs on import (it connects to
+real brokers), this is a throwaway debugging aid, not a library
+module - it should be run directly, never imported, and it is
+deliberately excluded from the Sphinx documentation.
+"""
+
 from ligmos.utils import amq, classes, database, confparsers
 from ligmos.workers import connSetup
 

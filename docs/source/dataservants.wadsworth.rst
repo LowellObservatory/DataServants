@@ -1,24 +1,18 @@
-dataservants.wadsworth package
-==============================
-
-Usage
------
-
-.. program-output:: python ../../dataservants/wadsworth/parseargs.py --help
-
-
-Submodules
-----------
-
-.. toctree::
-
-   dataservants.wadsworth.buttle
-   dataservants.wadsworth.parseargs
-
-Module contents
----------------
+Wadsworth: the data butler
+==========================
 
 .. automodule:: dataservants.wadsworth
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   :members:
+
+Wadsworth modules
+-----------------
+
+.. automodule:: dataservants.wadsworth.parseargs
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: dataservants.wadsworth.tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:

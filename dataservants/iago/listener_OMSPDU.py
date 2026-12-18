@@ -8,9 +8,11 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Build the ActiveMQ consumer for the OMS PDU (joe) site.
 
-Further description.
+Constructs a ``LIGBaseConsumer`` (from the ligmos package) whose routing
+table sends the OMS PDU broker topics to the appropriate handlers: the
+``joeStage`` XML topic and the custom PDU/stage-result parsers.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -21,7 +23,20 @@ from .parser_OMSPDU import parserPDU, parserStageResult
 
 
 def OMSPDUConsumer(dbconn=None):
-    """
+    """Build and return the OMS PDU broker consumer.
+
+    Assembles the topic routing tables and passes them to a
+    ``LIGBaseConsumer``. ``joeStage`` is an XML-schema topic;
+    ``joePduResult`` goes to ``parserPDU`` and ``joeStageResult`` goes
+    to ``parserStageResult``.
+
+    Args:
+        dbconn: Database connection object handed to the consumer for
+            writing parsed data. Defaults to None.
+
+    Returns:
+        consumer: A ``LIGBaseConsumer`` instance configured with the OMS
+        PDU topic routes, ready to start consuming messages.
     """
     # Topics that can be parsed directly via XML schema
     tXML = ['joeStage']

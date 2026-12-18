@@ -8,6 +8,12 @@
 #
 #  @author: rhamilton
 
+"""Alfred command-line argument extensions.
+
+Provides the Alfred-specific additions to the shared argument parser
+used by the driver scripts.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 
@@ -17,7 +23,17 @@ def extraArguments(parser):
     Implies that they already contain the default set so there's no
     setup of the parser details/format/whatever.
 
-    If there are none, it just returns the parser unchanged.
+    Adds ``--extraPings``, a path to an ``alfred_extraPings.conf`` file
+    listing extra network locations (internal and external) to ping.
+    Both ``default`` and ``const`` are needed because with an optional
+    (``nargs='?'``) ``--`` argument, using ``--extraPings`` on the
+    command line would otherwise leave ``args.extraPings`` as None.
+
+    Args:
+        parser: The shared argparse parser to extend.
+
+    Returns:
+        parser: The parser with the Alfred options added.
     """
 
     # An example...

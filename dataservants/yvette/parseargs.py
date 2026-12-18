@@ -8,6 +8,13 @@
 #
 #  @author: rhamilton
 
+"""Yvette command-line argument setup.
+
+Yvette is the self-contained data maid that runs on (or against)
+instrument hosts; this module defines all of her command line
+interface.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 import argparse as argp
@@ -16,9 +23,19 @@ import argparse as argp
 def setup_arguments(prog=None):
     """Setup command line arguments that Yvette will use.
 
-    Yvette itself is intended to have minimal processing logic - it'll do
-    what it is told/asked and it is up to the (remote) calling function to
-    orchestrate the activities appropriately.
+    Yvette itself is intended to have minimal processing logic - it'll
+    do what it is told/asked and it is up to the (remote) calling
+    function to orchestrate the activities appropriately.
+
+    Args:
+        prog: Optional name to use as the program name in help output.
+            Defaults to None (argparse infers it).
+
+    Returns:
+        (parser, args): The built ArgumentParser and the parsed
+        arguments. The actionable options (``-c``/``--clean``,
+        ``-p``/``--pack``, ``-v``/``--verify``, ``--MegaMaid``) are
+        mutually exclusive: only one acts per call to Yvette.
     """
     fclass = argp.ArgumentDefaultsHelpFormatter
 

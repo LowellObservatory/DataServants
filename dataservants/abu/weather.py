@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parsers for Abu's weather stations.
 
-Further description.
+Turns the various raw weather-station formats (Columbia Weather
+Systems, Meteobridge/Davis Vantage Pro2, and the virtual weather
+station CSV) into schema-friendly XML packets for the broker, and
+builds the Weather Underground update request for republishing.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -24,6 +27,28 @@ from .helpers import xmlParserCatcher
 
 
 def prepWU(config, vals, tstamp):
+    """Build the Weather Underground update URL and query parameters.
+
+    Assembles the required init fields (station ID, password, UTC date,
+    ``updateraw`` action) and maps the station's measurement fields
+    onto the Weather Underground API field names. The WUnderground
+    submission point expects everything in the request itself rather
+    than the body, so both parts are returned to the caller.
+
+    See also:
+    https://support.weather.com/s/article/PWS-Upload-Protocol?language=en_US
+
+    Args:
+        config: Config object for this station with ``id`` (station
+            ID) and ``key`` (API key) attributes.
+        vals: Dict of station measurement values keyed by the station's
+            native field names (e.g. ``mt3SecRollAvgWindDir``).
+        tstamp: Aware datetime of the observation.
+
+    Returns:
+        (wunderground, final): The full rtupdate URL and the combined
+        query-parameter dict to POST to it.
+    """
     # See also:
     #
     # https://support.weather.com/s/article/PWS-Upload-Protocol?language=en_US
@@ -78,12 +103,25 @@ def prepWU(config, vals, tstamp):
 
 
 def parseColumbia(msg, returnDict=False):
-    """
-    Translate the "XML" file that the Columbia Weather Systems station is
-    putting out into something that fits easier into the XML schema/parsing
-    way of life.
+    """Translate a Columbia Weather Systems station output into XML.
+
+    The Columbia (Orion) station emits an "XML" file that is reshaped
+    to fit the XML schema/parsing way of life: each ``meas`` entry
+    (keyed by its ``@name``) is flattened into a dict under a root
+    named after the station.
 
     I hate this.
+
+    Args:
+        msg: The raw station message string.
+        returnDict: Also return the flattened measurement dict (useful
+            when republishing online, where the station name is
+            unimportant). Defaults to False.
+
+    Returns:
+        npacket: A pretty-printed XML string, or None if the message
+        could not be parsed. When ``returnDict`` is True, a tuple
+        ``(npacket, valdict)`` is returned instead.
     """
     pdict = xmlParserCatcher(msg)
 
@@ -125,11 +163,31 @@ def parseColumbia(msg, returnDict=False):
 
 def parseMeteobridge(msg,
                      stationName="MHClark", stationType="DavisVantagePro2"):
-    """
-    Translate the "XML" file that the Meteobridge is putting out into
-    something that fits easier into the XML schema/parsing way of life.
+    """Translate a Meteobridge output into per-gauge XML packets.
+
+    The Meteobridge emits an "XML" file that is reshaped to fit the
+    XML schema/parsing way of life. For the Davis Vantage Pro2, each
+    sensor section (base station, outdoor station, rain gauge, wind
+    gauge) becomes its own XML packet - each section has its own
+    timestamp, so storing them separately keeps the database
+    timestamps correct. Section dates are treated as UTC and
+    converted to the server timezone (US/Arizona).
 
     I hate this too.
+
+    Args:
+        msg: The raw Meteobridge message string.
+        stationName: Station name prefix used for the per-gauge packet
+            keys. Defaults to 'MHClark'.
+        stationType: The station model; only the Davis Vantage Pro2 is
+            handled (any other type returns an empty dict).
+            Defaults to 'DavisVantagePro2'.
+
+    Returns:
+        allXMLs: Dict mapping gauge name (lowercase, e.g.
+        ``basestation``, ``outdoorstation``, ``raingauge``,
+        ``windgauge``) to a pretty-printed XML string; empty if the
+        message could not be parsed or the station type is unknown.
     """
     pdict = xmlParserCatcher(msg, attr_prefix='')
 
@@ -198,7 +256,25 @@ def parseMeteobridge(msg,
 def parseVirtualWeatherStation(msg,
                                rootname="VirtualWeatherStation",
                                timezone='US/Arizona'):
-    """
+    """Parse a virtual weather station CSV line into an XML packet.
+
+    The CSV must have exactly 41 comma-separated fields. The date and
+    time are fields 1-6 (zero indexed) and are localized to the
+    writer's timezone (the station runs on Windows in local time, so
+    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    Only the fields most likely to be cared about are stored, per the
+    fixed ``storageMap`` index-to-name mapping.
+
+    Args:
+        msg: The CSV line as a string (41 fields).
+        rootname: Root element name for the output XML.
+            Defaults to 'VirtualWeatherStation'.
+        timezone: IANA timezone name of the machine that wrote the
+            data. Defaults to 'US/Arizona'.
+
+    Returns:
+        npacket: A pretty-printed XML string, or None if the line did
+        not have the expected field count.
     """
     # Default return value
     npacket = None

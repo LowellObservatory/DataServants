@@ -10,7 +10,7 @@
 
 """Yvette's logic to make and check hashes of files.
 
-Actual hashing functions can be found in :mod:`dataservants.utils.hashes`.
+Actual hashing functions can be found in ``ligmos.utils.hashes``.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -26,10 +26,32 @@ from ligmos import utils
 
 def MegaMaid(loc, dirmask="[0-9]{8}.*", filetype="*.fits",
              youngest=20, oldest=7300, htype='xx64', debug=False):
-    """
-    Create a whole buttload of data manifests, one by one.
+    """Create a whole buttload of data manifests, one by one.
 
-    This wraps up a lot of individual stuff into one easy-to-call function.
+    This wraps up a lot of individual stuff into one easy-to-call
+    function: it lists the data directories under ``loc`` whose names
+    match ``dirmask`` (and that fall inside the ``youngest``/``oldest``
+    age window), then builds a hash manifest for each one and writes
+    it out as ``AListofHashes.<htype>`` inside that directory.
+
+    Args:
+        loc: Path to the location to look for data directories.
+        dirmask: Regular expression for matching data directory
+            names. Defaults to ``[0-9]{8}.*`` (8-digit date prefix).
+        filetype: Wildcard string for matching files within each
+            directory. Defaults to ``*.fits``.
+        youngest: Minimum age (days) of a directory to be included.
+            Defaults to 20.
+        oldest: Maximum age (days) of a directory to be included.
+            Defaults to 7300 (about 20 years).
+        htype: Hashing function type (e.g. 'xx64', 'sha256').
+            Defaults to 'xx64'.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
+
+    Returns:
+        results: Dict mapping each written hash file path to the
+        boolean status of its write operation.
     """
     oldies = utils.files.getDirListing(loc, dirmask=dirmask,
                                        window=youngest,
@@ -62,20 +84,16 @@ def getListFilesSizes(mdir, filetype="*.fits", debug=False):
     """Get a list of directories and the size of each file matching filetype.
 
     Args:
-        mdir (:obj:`str`)
-            Directory to look for files
-        filetype (:obj:`str`, optional)
-            Wildcard string to match files. Defaults to "*.fits".
-        debug (:obj:`bool`, optional)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        mdir: Directory to look for files.
+        filetype: Wildcard string to match files. Defaults to ``*.fits``.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        ff (:obj:`list`)
-            List of files underneath ``mdir`` that match the regular expression
-            given by ``filetype``, sorted by name.
-        sizes (:obj:`list`)
-            List of sizes of each file in ``ff``, in GiB. Need to have them
-            in GiB to make sum(sizes) not overrun 32-bit limits.
+        ff: List of files underneath ``mdir`` that match the wildcard
+        given by ``filetype``, sorted by name.
+        sizes: List of sizes of each file in ``ff``, in GiB. Need to
+        have them in GiB to make sum(sizes) not overrun 32-bit limits.
     """
     # Find all the files matching filetype at and underneath mdir
     ff = utils.files.recursiveSearcher(mdir, fileext=filetype)
@@ -96,7 +114,15 @@ def getListFilesSizes(mdir, filetype="*.fits", debug=False):
 
 
 def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
-    """
+    """Placeholder for checking hash mismatches (not yet implemented).
+
+    Args:
+        flist: List of files to check.
+        htype: Hashing function type. Defaults to 'xx64'.
+        bsize: Hashing function bite size in bytes.
+            Defaults to 2**25 (33554432 bytes, a.k.a. 4 MiB).
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
     """
     pass
 
@@ -104,11 +130,11 @@ def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
 def makeManifest(mdir, htype='xx64', bsize=2**25,
                  filetype="*.fits", forcerecheck=False,
                  fullpath=True, debug=False):
-    """Create a CSV manifest of files,hashval for files matching `filetype`.
+    """Create a CSV manifest of files,hashval for files matching filetype.
 
-    Given a directory, recursively look for all files matching filetype. Look
-    for an existing hashfile ``AListofHashes`` with extension ``htype`` and
-    compare the files found against the files in that CSV list.
+    Given a directory, recursively look for all files matching filetype.
+    Look for an existing hashfile ``AListofHashes`` with extension ``htype``
+    and compare the files found against the files in that CSV list.
 
     .. warning::
         The hash file name is hardcoded to
@@ -124,38 +150,33 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
     written from there.
 
     Args:
-        mdir (:obj:`str`)
-            Directory to look for files
-        htype (:obj:`str`, optional)
-            Hashing function type. See the list of allowed values in
-            :func:`dataservants.yvette.parseargs.setup_arguments`
-        bsize (:obj:`int`, optional)
-            Hashing function bite size in bytes. Defaults to 2**25 or
-            33554432 bits (a.k.a. 4 MiB).
-        filetype (:obj:`str`, optional)
-            Wildcard string to match files. Defaults to "*.fits".
-        forcerecheck (:obj:`bool`, optional)
-            Bool to trigger calculation of all the hashes again.
-            Defaults to False.  If true, the existing hash file is ignored.
-        fullpath (:obj:`bool`, optional)
-            Bool to trigger whether the returned dict has keys giving the
-            full path of the file that was hashed (True) or whether it is
-            basenamed first (False). Defaults to True.
-        debug (:obj:`bool`, optional)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        mdir: Directory to look for files.
+        htype: Hashing function type. See the list of allowed values
+            in :func:`dataservants.yvette.parseargs.setup_arguments`.
+        bsize: Hashing function bite size in bytes. Defaults to 2**25
+            or 33554432 bytes (a.k.a. 4 MiB).
+        filetype: Wildcard string to match files. Defaults to ``*.fits``.
+        forcerecheck: Bool to trigger calculation of all the hashes
+            again. Defaults to False.  If true, the existing hash file
+            is ignored.
+        fullpath: Bool to trigger whether the returned dict has keys
+            giving the full path of the file that was hashed (True) or
+            whether it is basenamed first (False). Defaults to True.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        existingHashes (:obj:`dict`)
-            Dictionary of hashed files, old and new, keyed to their full path.
+        existingHashes: Dictionary of hashed files, old and new, keyed
+        to their full path.
 
-            .. code-block:: python
+        .. code-block:: python
 
-                existingHashes = {'/mnt/lemi/lois/20140619/lmi.0001.fits':
-                                  '518eab9e1cbaf628',
-                                  '/mnt/lemi/lois/20140619/lmi.0002.fits':
-                                  'ceabecd38c8b4010',
-                                  '/mnt/lemi/lois/20140619/lmi.0003.fits':
-                                  'bc0c46fff7a10fa5'}
+            existingHashes = {'/mnt/lemi/lois/20140619/lmi.0001.fits':
+                              '518eab9e1cbaf628',
+                              '/mnt/lemi/lois/20140619/lmi.0002.fits':
+                              'ceabecd38c8b4010',
+                              '/mnt/lemi/lois/20140619/lmi.0003.fits':
+                              'bc0c46fff7a10fa5'}
     """
     ff, sizes = getListFilesSizes(mdir, filetype=filetype, debug=debug)
 
@@ -244,23 +265,22 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
         code will make new ones of the new ``htype``!
 
     Args:
-        mdir (:obj:`str`)
-            Directory to look for files
-        htype (:obj:`str`, optional)
-            Hashing function type. See the list of allowed values in
-            :func:`dataservants.yvette.parseargs.setup_arguments`
-        bsize (:obj:`int`, optional)
-            Hashing function bite size in bytes. Defaults to 2**25 or
-            33554432 bits (a.k.a. 4 MiB).
-        filetype (:obj:`str`)
-            Wildcard string to match files. Defaults to "*.fits".
-        debug (:obj:`bool`)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        mdir: Directory to look for files.
+        htype: Hashing function type. See the list of allowed values
+            in :func:`dataservants.yvette.parseargs.setup_arguments`.
+        bsize: Hashing function bite size in bytes. Defaults to 2**25
+            or 33554432 bytes (a.k.a. 4 MiB).
+        filetype: Wildcard string to match files. Defaults to ``*.fits``.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        mismatch (:obj:`list`)
-            List of files in the given directory ``mdir`` that do not match
-            the hashfile found in that same ``mdir``
+        (nfound, fpmissing, nohash, mismatch): Tuple of the number of
+        files found matching the filetype, the files that are in the
+        hash file but missing from the directory, the files in the
+        directory with no entry in the hash file, and the files in
+        ``mdir`` whose freshly computed hash does not match the
+        hashfile found in that same ``mdir``.
     """
     # Set up return values
     nfound = 0

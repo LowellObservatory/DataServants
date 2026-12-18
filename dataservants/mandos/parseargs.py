@@ -8,6 +8,12 @@
 #
 #  @author: rhamilton
 
+"""Mandos command-line argument extensions.
+
+Provides the Mandos-specific additions to the shared argument parser
+used by the driver scripts.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 
@@ -17,7 +23,14 @@ def extraArguments(parser):
     Implies that they already contain the default set so there's no
     setup of the parser details/format/whatever.
 
-    If there are none, it just returns the parser unchanged.
+    If there are none, it just returns the parser unchanged. Mandos
+    currently adds nothing.
+
+    Args:
+        parser: The shared argparse parser to extend.
+
+    Returns:
+        parser: The same parser, unmodified.
     """
 
     return parser

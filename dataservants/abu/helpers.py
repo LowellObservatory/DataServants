@@ -8,10 +8,7 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
-
-Further description.
-"""
+"""Small helper utilities shared by the Abu modules."""
 
 from __future__ import division, print_function, absolute_import
 
@@ -21,9 +18,19 @@ import xmltodict as xmld
 
 
 def xmlParserCatcher(msg, attr_prefix=None):
-    """
-    Making this a little util function so I don't have to copy this
-    exception check into literally every XML parsing function
+    """Parse an XML string into a dict, catching parse errors.
+
+    A small utility wrapper so the exception check doesn't have to be
+    copied into every XML parsing function.
+
+    Args:
+        msg: The XML string to parse.
+        attr_prefix: Prefix for attribute keys in the resulting dict.
+            Defaults to None, which uses xmltodict's default (``@``).
+
+    Returns:
+        pdict: The parsed dict, or an empty dict if the XML failed to
+        parse (the error is printed).
     """
 
     pdict = {}

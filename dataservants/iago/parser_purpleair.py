@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for PurpleAir sensor broker messages.
 
-Further description.
+Maps the raw PurpleAir sensor JSON into metric buckets (AQI,
+volumetric, and atmospheric/Cf-1 PM) tagged per sensor (A/B), then
+writes InfluxDB packets. Unmapped fields are stored as a metadata
+bucket so nothing is lost.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -19,21 +22,26 @@ from ligmos.utils.packetizer import makeInfluxPacket
 
 
 def keymap(devType="PurpleAir_PA-II"):
-    """
-    This maps the JSON fields from the PurpleAir sensor into something
-    that's a little easier to interact with on the frontend.  The
-    organization is:
-      - key == metric
-      - value[0] dict of tag names and values
-      - value[1] list of associated data keys returned from device itself
-    Instead of mapping everything, I just map the specific fields
-    for sensors A & B and the rest are dumped into a 'info' tag.
+    """Map PurpleAir sensor JSON fields to frontend-friendly metrics.
 
-    NOTE: _b postfixes are stripped out since it's handled better with tags
+    For the PA-II device type, returns a dict whose keys are metrics
+    and whose values are a pair ``(tags, data keys)``:
 
-    devType, SensorID, DateTime and some others are turned into tags and
-    generally handled manually to make sure the data doesn't get mixed
-    if you do multiple database postings instead of one big one
+    - value[0]: dict of tag names and values
+    - value[1]: list of associated data keys returned from the device
+
+    Instead of mapping everything, only the specific fields for
+    sensors A & B are mapped; the rest are dumped into an ``info``
+    (metadata) tag. ``_b`` postfixes are stripped out since they are
+    handled better with tags.
+
+    Args:
+        devType: Device type string from the sensor JSON.
+            Defaults to 'PurpleAir_PA-II'.
+
+    Returns:
+        pks: The mapping dict for PA-II devices, or None for any other
+        device type.
     """
     if devType.lower() == "purpleair_pa-ii":
         pks = {'aqi': [{'sensor': 'A'}, ['p25aqic', 'pm2.5_aqi']],
@@ -70,6 +78,29 @@ def keymap(devType="PurpleAir_PA-II"):
 
 
 def parserPurpleAir(rP, db=None):
+    """Parse a PurpleAir sensor JSON payload and write it to the database.
+
+    Only the PA-II device type is handled; anything else is ignored.
+    The identification fields (``SensorId``, ``Geo``,
+    ``hardwarediscovered``) are popped into base tags, the mapped
+    fields are bucketed per metric (see ``keymap``) with the ``_b``
+    postfix stripped from stored keys, and all remaining fields are
+    kept as a ``metadata`` bucket. Exceptions during parsing are caught
+    and printed.
+
+    Args:
+        rP: Consumer-ready payload tuple
+            ``[meas, ts, timeprec, fields]`` where ``fields`` is the
+            sensor JSON dict.
+        db: Database connection with a ``singleCommit`` method and a
+            ``tablename`` attribute. Packets are only committed when
+            this is not None. Defaults to None.
+
+    Returns:
+        allSets: Mapping of metric name to ``[tags, fields]`` pairs,
+        including the ``metadata`` bucket; an empty dict if the payload
+        was not parsed (unknown device type or an error occurred).
+    """
     # rP == [meas, ts, timeprec, fields]
     meas = rP[0]
     ts = rP[1]
@@ -131,6 +162,22 @@ def parserPurpleAir(rP, db=None):
 
 
 def purpleDBprep(ts, timeprec, allSets, db=None):
+    """Convert parsed PurpleAir metric buckets into InfluxDB packets.
+
+    For each metric in ``allSets``, builds a Line-Protocol packet from
+    the metric's tags and fields. The ``_b`` postfix (the sensor B
+    marker kept in the stored name) is stripped from the measurement
+    name before posting.
+
+    Args:
+        ts: Timestamp string used for the packets.
+        timeprec: InfluxDB time precision passed to ``singleCommit``.
+        allSets: Mapping of metric name to ``[tags, fields]`` pairs as
+            produced by ``parserPurpleAir``.
+        db: Database connection with a ``singleCommit`` method and a
+            ``tablename`` attribute. Packets are only committed when
+            this is not None. Defaults to None.
+    """
     postfix = "_b"
     for metric in allSets.keys():
         tags = allSets[metric][0]

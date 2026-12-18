@@ -8,9 +8,11 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Test script for a subprocess-based rsync wrapper.
 
-Further description.
+Proof-of-concept for calling the local rsync binary via
+``subprocess`` and parsing its ``--stats`` output; the functions in
+here later became the rsyncer module in the ligmos package.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -19,8 +21,30 @@ import subprocess as sub
 
 
 def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
-    """
-    rsync, called via subprocess to get at the binary on the local machine
+    """Run rsync via subprocess and parse the result.
+
+    rsync, called via subprocess to get at the binary on the local
+    machine.
+
+    Args:
+        src: Source path (rsync syntax, e.g. ``user@host:/path``).
+        dest: Destination path.
+        cmd: Executable to run. Defaults to 'rsync'.
+        args: Argument list. Defaults to ``-armz --stats --partial``
+            (archive mode, recurse, prune empty dir chains,
+            compress, keep partial files, transfer stats).
+        timeout: Timeout for the subprocess in seconds.
+            Defaults to 600.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to True.
+
+    Returns:
+        (retval, msg): Tuple of a status code and a message:
+        - ``(0, stats)`` on success, where stats is the parsed
+          transfer-stats dict from ``parseRsyncStats``
+        - ``(-99, errstr)`` on timeout
+        - ``(-999, errstr)`` on a non-zero rsync exit code
+        - ``(-9999, errstr)`` if the rsync binary was not found
     """
     if cmd is None:
         cmd = 'rsync'
@@ -84,7 +108,15 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
 
 
 def parseRsyncErr(errbuf):
-    """
+    """Pull the leading error message out of a failed rsync's stderr.
+
+    Args:
+        errbuf: stderr output from the failed subprocess (bytes or
+            str).
+
+    Returns:
+        errmsg: The first line of the error output if it starts with
+        'rsync: ', otherwise None.
     """
     # We're in Python 3 territory, so err.stderr is a bytestring!
     if isinstance(errbuf, bytes) is True:
@@ -106,7 +138,25 @@ def parseRsyncErr(errbuf):
 
 
 def parseRsyncStats(outbuf):
-    """
+    """Parse rsync's ``--stats`` output into a stats dictionary.
+
+    In theory, the rsync ``--stats`` option should output the same
+    stuff, so this YOLOs it and searches for known stat labels to
+    build a dict (see the return values for the key names). Values
+    that carry units or commas are converted to floats where
+    possible; 'Number of files' is split into regular files and
+    directories.
+
+    Args:
+        outbuf: stdout output from the rsync subprocess (bytes or
+            str).
+
+    Returns:
+        statusDict: Dict of parsed transfer statistics (keys:
+        ``nfiles``, ``ncreated``, ``ndeleted``, ``nregxfered``,
+        ``totsize``, ``totxfersize``, ``literaldata``, ``matchdata``,
+        ``flistsize``, ``flisttime``, ``flistxftertime``,
+        ``totsent``, ``totrecv``).
     """
     statusDict = {}
 
@@ -176,6 +226,7 @@ def parseRsyncStats(outbuf):
 
 
 def main():
+    """Test the wrapper by syncing ``./`` to ``/tmp/deleteme``."""
     cmd = 'rsync'
     arg = None
     src = './'

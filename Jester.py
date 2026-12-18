@@ -8,6 +8,15 @@
 #
 #   @author: rhamilton
 
+"""Jester driver: a useful idiot.
+
+Snooping AMQ consumer that subscribes to the DCT broker topics and
+records whatever it sees into the DCT InfluxDB database, using Iago's
+listener machinery. Mostly a debugging/snooping tool: the main loop
+has no real work of its own, since all the actual processing happens
+inside the listener.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 import os
@@ -20,7 +29,17 @@ from ligmos.utils import amq, classes, common
 
 
 def main():
-    """
+    """Main loop for the Jester snooping consumer.
+
+    Uses the standard ligmos worker constructor (``toServeMan``) with
+    ``./config/iago.conf`` and Iago's extra arguments to set up the
+    run, prints the instance preamble, and connects to the InfluxDB
+    databases. A hardcoded ``DCTConsumer`` listener (bound to the
+    'database-dct' database) is then wired up to the ActiveMQ
+    brokers, after which the script spins in a semi-infinite loop
+    that only checks the connections and sleeps in 0.5 s chunks until
+    it receives SIGTERM. On exit it disconnects from all ActiveMQ
+    brokers and restores STDOUT/STDERR to their system defaults.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).

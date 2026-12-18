@@ -8,9 +8,11 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""File-watching helpers for polling log files.
 
-Further description.
+Tracks whether a watched log file has changed (inode, size, or content
+hash) between polls, reads any new content, and deals with daily log
+file rollover.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -23,7 +25,24 @@ from ligmos.utils import hashes
 
 
 def checkFile(fname, last, startpos):
-    """
+    """Check whether a watched file has new content and read it.
+
+    Decision tree: a different inode means the file was replaced
+    (position resets to 0 and it is read); the same inode with a larger
+    size means it grew (read from the stored position); the same size
+    means nothing new (no read); a smaller size is suspicious (possible
+    copy truncation) and is not read. On a read, the file is opened,
+    seeked to ``startpos``, and all lines are read.
+
+    Args:
+        fname: Path to the file to check.
+        last: The ``os.stat`` result from the previous poll, or None on
+            the first poll (in which case the file is always read).
+        startpos: Byte offset where the previous read ended.
+
+    Returns:
+        (fstats, endpos): The current stat result for the file and the
+        byte offset where the (possible) read ended.
     """
     # Gather up stats about the file
     fstats = os.stat(fname)
@@ -69,7 +88,20 @@ def checkFile(fname, last, startpos):
 
 
 def checkFileHash(fname, oldhash=None, debug=True):
-    """
+    """Hash a file and compare the digest to a previously stored one.
+
+    Args:
+        fname: Path to the file to hash.
+        oldhash: Previously stored hex digest to compare against, or
+            None if there is no stored hash yet (in which case the file
+            is considered changed). Defaults to None.
+        debug: Print a message describing whether the file changed.
+            Defaults to True.
+
+    Returns:
+        (fdigest, different): The current hex digest (None if the file
+        could not be read/hashed) and True/False for changed or not
+        (None if the digest could not be computed).
     """
     shortName = os.path.basename(fname)
     fdigest = None
@@ -102,7 +134,17 @@ def checkFileHash(fname, oldhash=None, debug=True):
 
 
 def whichLogDate(basen):
-    """
+    """Return the path of the current daily log file.
+
+    Daily logs are named ``basen`` + a UTC ``%Y%m%d`` date. If a file
+    for tomorrow already exists, the log has rolled over and that is
+    the file to watch; otherwise today's file is used.
+
+    Args:
+        basen: Log file basename (everything up to the date suffix).
+
+    Returns:
+        wfile: Full path to the log file to watch.
     """
     utctoday = dt.datetime.utcnow().date()
     utctomorrow = utctoday + dt.timedelta(days=1)

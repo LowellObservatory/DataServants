@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for LDT light-path (cube/fold-mirror) broker messages.
 
-Further description.
+Unpacks ``key=value`` light-path information messages (mirror/instrument
+cover state, cover stage coordinates, and fold-mirror stage coordinates)
+and writes InfluxDB packets under the ``LightPath`` measurement,
+including the derived active cube-port state.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -19,12 +22,29 @@ from ligmos import utils
 
 
 def parserLPI(_, msg, db=None):
-    """
-    'mirrorCoverMode=Open'
-    'instrumentCoverState=OPEN'
-    'instrumentCoverStageCoordindate=-19.85'
-    'foldMirrorsState=HOME,HOME,HOME,HOME'
-    'foldMirrorsStageCoordindates=+0.00,+0.00,+0.00,+0.00'
+    """Parse one light-path information message and store it.
+
+    The message is a single ``key=value`` pair, e.g.
+    ``mirrorCoverMode=Open``, ``instrumentCoverStageCoordindate=-19.85``,
+    or ``foldMirrorsStageCoordindates=+0.00,+0.00,+0.00,+0.00``.
+
+    Cover-state keys (``mirrorCoverMode`` / ``instrumentCoverState``)
+    become a ``State`` field (1 for open, 0 otherwise) under the
+    ``Covers`` tag. The instrument cover stage coordinate becomes a
+    ``CoverCoord`` field. The fold-mirror stage coordinates become
+    ``Mirror1``-``Mirror4`` fields plus derived ``Port0State``-
+    ``Port4State`` fields: any mirror coordinate above 100 counts as
+    "in the beam", which selects the active cube port (port 0 is the
+    bottom/thru port; ports 1-4 map to mirrors 1-4). Any other key is
+    skipped.
+
+    Args:
+        _: Message headers, unused. Kept for compatibility with the
+            consumer call signature.
+        msg: A single ``key=value`` light-path information string.
+        db: Database connection with a ``singleCommit`` method (e.g. an
+            InfluxDB handle) and a ``tablename`` attribute. The packet is
+            only committed when this is not None. Defaults to None.
     """
     # ts = hed['timestamp']
 

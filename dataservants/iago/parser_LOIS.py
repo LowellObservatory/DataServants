@@ -8,9 +8,13 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for LOIS instrument log lines.
 
-Further description.
+Unpacks LOIS log messages of the form
+``HH:MM:SS Level_N:...`` (e.g. ``22:26:55 Level_4:CCD Temp:-110.06
+18.54 Setpoints:-109.95 0.00``) and, for Level_2 photometry analysis
+lines, extracts the astrometric/photometric fields and writes them to
+InfluxDB under the ``InstrumentTelemetry`` measurement.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -22,11 +26,33 @@ from ligmos import utils
 
 
 def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
-    """
-    '22:26:55 Level_4:CCD Temp:-110.06 18.54 Setpoints:-109.95 0.00 '
-    '22:26:55 Level_4:Telescope threads have been reactivated'
+    """Parse one LOIS log line and store any photometry it contains.
 
-    NOTE: schema=None is just required for compatibility and ignored
+    The time prefix (``HH:MM:SS``) is combined with the current UT date
+    (the LOIS log omits the date). Lines that do not start with a valid
+    time prefix are printed and skipped. The log level and the message
+    text after the ``Level_N:`` marker are extracted. Only Level_2
+    ``SendAnalysis`` lines whose frame starts with ``PHOT`` yield data:
+    frame number, subframe number, centroid (x/y), FWHM, instrument
+    magnitude and its error, and sky mean.
+
+    NOTE: the ``badFWHM`` value is hardcoded into LOIS when the centroid
+    or profile fit fails, so lines reporting that FWHM are discarded.
+
+    Args:
+        hed: Message headers dict; the ``destination`` topic is used to
+            derive the instrument name tag.
+        msg: A LOIS log line string, e.g.
+            ``22:26:55 Level_4:CCD Temp:-110.06 18.54 Setpoints:-109.95
+            0.00``.
+        db: Database connection with a ``singleCommit`` method (e.g. an
+            InfluxDB handle) and a ``tablename`` attribute. The packet is
+            only committed when this is not None. Defaults to None.
+        badFWHM: FWHM value that LOIS reports when the centroid or
+            profile fit fails; matching lines are skipped.
+            Defaults to 100.0.
+        schema: Unused; required only for compatibility with the
+            consumer call signature.
     """
     # ts = hed['timestamp']
     topic = os.path.basename(hed['destination'])

@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Build the ActiveMQ consumer for the Mars Hill site.
 
-Further description.
+Constructs a ``LIGBaseConsumer`` (from the ligmos package) whose routing
+table sends Mars Hill broker topics to the appropriate handlers: the
+Clark and Timo weather-station XML topics and the PurpleAir
+air-quality topic, which uses the custom parser.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -21,7 +24,20 @@ from .parser_purpleair import parserPurpleAir
 
 
 def MHConsumer(dbconn=None):
-    """
+    """Build and return the Mars Hill site broker consumer.
+
+    Assembles the topic routing tables and passes them to a
+    ``LIGBaseConsumer``. The ``lig.weather.clark.*`` and
+    ``lig.weather.timo.*`` topics are XML-schema topics;
+    ``lig.aqi.purpleair.marshill`` goes to ``parserPurpleAir``.
+
+    Args:
+        dbconn: Database connection object handed to the consumer for
+            writing parsed data. Defaults to None.
+
+    Returns:
+        consumer: A ``LIGBaseConsumer`` instance configured with the
+        Mars Hill topic routes, ready to start consuming messages.
     """
     # Topics that can be parsed directly via XML schema
     tXML = ['lig.weather.clark.basestation',

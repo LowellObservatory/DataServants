@@ -45,8 +45,28 @@ from dataservants.abu.weather import parseVirtualWeatherStation, prepWU
 
 
 def main():
-    """
-    x
+    """Main loop for the Abu data scraper/republisher.
+
+    Uses the standard ligmos worker constructor (``toServeMan``) with
+    ``./config/abu.conf`` (sneakyTarget config class) and Abu's extra
+    arguments, then connects to the configured ActiveMQ brokers with
+    a silent subscriber.
+
+    In each loop iteration, every config section is processed: the
+    resource is fetched (http/https via ``webgetter`` using the
+    server's own UTC time, or a local file read only when its hash
+    has changed since the last pass), parsed according to its
+    ``devicetype`` (Columbia Orion, iSense power monitor,
+    Meteobridge/Davis Vantage Pro2, Boltwood Clarity II, AAG
+    CloudWatcher, virtual weather station CSV, or PurpleAir PA-II),
+    optionally pushed online (e.g. a Weather Underground
+    republish via ``prepWU``) when configured, and finally published
+    to the section's broker topic. Dict results (the Meteobridge
+    per-gauge packets) are published with each key appended to the
+    base publication topic so Iago can pick them up separately.
+    The loop then naps in small sleep chunks so SIGTERM is answered
+    promptly; on exit all brokers are disconnected and
+    STDOUT/STDERR are restored.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).

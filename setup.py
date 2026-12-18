@@ -1,3 +1,9 @@
+"""Setuptools packaging for DataServants.
+
+Installs the ``dataservants`` package (and its servant subpackages)
+from this repository.
+"""
+
 from setuptools import find_packages, setup
 
 setup(name="Data Servants: Tools for Wrangling Astronomical Data",

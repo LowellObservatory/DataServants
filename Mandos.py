@@ -8,9 +8,13 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Mandos driver: the Judge of Data.
 
-Further description.
+Mandos shares Wadsworth's configuration (deliberately - see
+``main``) and runs the pre-deletion work for each instrument host:
+check free space on the remote machine (via Yvette) and verify that
+the "old" data there is safely stored locally before it can be
+cleaned.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -27,7 +31,21 @@ from ligmos.utils import classes, common
 
 
 def defineActions():
-    """
+    """Define the list of per-instrument actions Mandos runs.
+
+    Sets up the desired actions using the ``processDescription``
+    helper from the ligmos package to pass things to each
+    function/process more clearly. Two actions are defined, both with
+    empty argument lists (they are filled in per instrument later by
+    ``updateArguments``):
+
+    - ``CheckFreeSpace``: Yvette's remote free-space check
+      (``yvette.remote.actionSpace``), max 120 s.
+    - ``CleanOldData``: verify old remote data is safely stored
+      before deletion (``mandos.tasks.cleanRemote``), max 600 s.
+
+    Returns:
+        actions: List of the two processDescription action objects.
     """
     # Renaming import to keep line length sensible
     yvetteR = yvette.remote
@@ -60,7 +78,26 @@ def defineActions():
 
 
 def updateArguments(actions, iobj, args, baseYcmd, db=None):
-    """
+    """Fill in the per-instrument arguments for the defined actions.
+
+    Updates the action list from ``defineActions`` with the actual
+    arguments for the current instrument (the opened SSH connection
+    is added just before calling):
+
+    - ``actions[0]`` (``actionSpace``) gets ``(baseYcmd, iobj)`` with
+      ``db`` and ``debug`` as kwargs.
+    - ``actions[1]`` (``cleanRemote``) gets ``(baseYcmd, args, iobj)``.
+
+    Args:
+        actions: Action list as returned by ``defineActions``.
+        iobj: InstrumentHost instance for the current instrument.
+        args: Parsed command line arguments.
+        baseYcmd: Base Yvette command line to run remotely.
+        db: InfluxDB connection to commit results to (may be None).
+            Defaults to None.
+
+    Returns:
+        actions: The same action list, updated in place.
     """
     # Update the functions with proper arguments.
     #   (opened SSH connection is added just before calling)
@@ -77,7 +114,23 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
 
 def main():
-    """
+    """Main loop for the Mandos verification/cleanup worker.
+
+    NOTE: Mandos' configuration is the *same* as Wadsworth's
+    (``./config/wadsworth.conf``), and so are its extra arguments -
+    not a typo! Mandos exists because it's easier to schedule
+    deletion/verification as a unique task/worker and keep Wadsworth
+    just buttling data.
+
+    The setup also defines ``baseYcmd``, the command line that runs
+    Yvette.py on the remote host (with a PATH export for the
+    miniconda environment, since some hosts disallow setting random
+    environment variables at SSH login). After defining the actions
+    once via ``defineActions``, the semi-infinite loop hands each
+    instrument to the ligmos ``instLooper`` core (which runs the
+    actions over all instruments), then sleeps in 1 s chunks for the
+    nap interval until SIGTERM is received, after which
+    STDOUT/STDERR are restored.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).

@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parsers for OMS card and PDU broker messages.
 
-Further description.
+Unpacks OMS (Optical Motion System) card replies (position/encoder
+reports, axis status, command queues, motion flags, and user-I/O
+detent replies) and PDU outlet status messages, then writes InfluxDB
+packets tagged per card IP, port, type, and axis.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -19,23 +22,37 @@ from ligmos import utils
 
 
 def parserStageResult(hed, msg, db=None, schema=None):
-    """
-    Since the OMS query/status command is sent at
-       AA; RP; RQC; RI;
+    """Parse one OMS card reply and store it.
 
-    Unfortunately, THE ORDER MATTERS since the first reply will come
-    with an ACK character (0x06) and and I'm assuming that it's RP.
+    The message is ``IP:PORT <omsMsg> [flags]``. Three shapes are
+    handled:
 
-    Also deals with OMS motion messages, a la
-    %000 00000004
+    - Motion status messages (``omsMsg`` starts with ``%000``): the
+      trailing binary flag selects the axis and flag type
+      (Complete, AtLimit, EncoderSlip, CommandError) and is stored
+      with ``type=motionupdate``.
+    - Detent / user-I/O replies (a bare two-byte value, e.g. the reply
+      to ``BX;``): stored raw with ``type=detent`` on axis ``AA``.
+    - Five-value replies (``RP`` report position, ``RE`` report
+      encoder, ``RQC`` report command queue, ``RI`` report axis
+      status). The command type is disambiguated using the line ending
+      (the unconnected 5th axis of each OMS card is used as a marker:
+      RP answers end in ``",0"`` and RE answers in `",,"`) or the
+      shape of the first value. ``RI`` values are decoded into
+      direction/done/overtravel/home fields; the others are stored as
+      an integer ``value`` per axis.
 
-    Also deals with detent replies (A*; BX;)
-    7e
+    Results are tagged per axis (``AX``...``AU``) to keep downstream
+    queries simpler.
 
-    Results are *tagged* per axis to keep resulting queries simpler.
-
-    NOTE: schema=None is just to keep compatibility when using this as
-          a bound method elsewhere and generally called. It's not used here.
+    Args:
+        hed: Message headers dict; the timestamp is unused.
+        msg: The OMS card message, ``IP:PORT <reply> [flags]``.
+        db: Database connection with a ``singleCommit`` method (e.g. an
+            InfluxDB handle) and a ``tablename`` attribute. Packets are
+            only committed when this is not None. Defaults to None.
+        schema: Unused; kept for compatibility when this is called as a
+            bound method by the consumer.
     """
     # ts = hed['timestamp']
 
@@ -252,12 +269,25 @@ def parserStageResult(hed, msg, db=None, schema=None):
 
 
 def parserPDU(_, msg, db=None, schema=None):
-    """
-    'gwavespdu2.lowell.edu:23 IPC ONLINE!'
-    'gwavespdu2.lowell.edu:23 OUTLET 2 ON ( UNIT#0 J2 )NIH-TEMP'
+    """Parse one PDU status message and store it.
 
-    NOTE: schema=None is just to keep compatibility when using this as
-          a bound method elsewhere and generally called. It's not used here.
+    Handles messages of the form ``hostname:port OUTLET N ON ( UNIT#0
+    J2 )LABEL`` (e.g.
+    ``gwavespdu2.lowell.edu:23 OUTLET 2 ON ( UNIT#0 J2 )NIH-TEMP``).
+    IPC up/down messages are ignored; outlet messages are stored under
+    the ``PDUStates`` measurement with the host short name, outlet
+    number, and label as tags and a binary ``State`` field (1 for ON,
+    0 otherwise).
+
+    Args:
+        _: Message headers, unused. Kept for compatibility with the
+            consumer call signature.
+        msg: The PDU status string.
+        db: Database connection with a ``singleCommit`` method (e.g. an
+            InfluxDB handle) and a ``tablename`` attribute. The packet is
+            only committed when this is not None. Defaults to None.
+        schema: Unused; kept for compatibility when this is called as a
+            bound method by the consumer.
     """
     # ts = hed['timestamp']
 
