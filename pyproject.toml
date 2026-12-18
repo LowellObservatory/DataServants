@@ -40,8 +40,8 @@ test = ["coverage", "pytest"]
 dev = ["check-manifest", "pylint"]
 
 [project.urls]
-Homepage = "https://github.com/astrobokonon/DataServants"
-Repository = "https://github.com/astrobokonon/DataServants"
+Homepage = "https://github.com/LowellObservatory/DataServants"
+Repository = "https://github.com/LowellObservatory/DataServants"
 
 [tool.setuptools.packages.find]
 include = ["dataservants*"]
