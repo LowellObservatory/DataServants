@@ -16,6 +16,8 @@ the shared plumbing (config parsing, broker and database
 connections, SSH, the worker loop) lives in the sibling project
 [ligmos](https://github.com/LowellObservatory/ligmos).
 
+**Documentation:** <https://lowellobservatory.github.io/DataServants/>
+
 ## The servants
 
 | Driver | Servant | Job |

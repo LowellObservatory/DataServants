@@ -75,7 +75,7 @@ html_theme = 'sphinx_rtd_theme'
 
 # Base URL of the deployed GitHub Pages site; sphinx.ext.githubpages uses it
 # to make all links absolute.
-html_baseurl = 'https://astrobokonon.github.io/DataServants/'
+html_baseurl = 'https://lowellobservatory.github.io/DataServants/'
 
 htmlhelp_basename = 'DataServantsdoc'
 
