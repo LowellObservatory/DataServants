@@ -1,5 +1,9 @@
 # DataServants
 
+[![Tests](https://github.com/LowellObservatory/DataServants/actions/workflows/tests.yml/badge.svg)](https://github.com/LowellObservatory/DataServants/actions/workflows/tests.yml)
+[![Docs](https://github.com/LowellObservatory/DataServants/actions/workflows/docs.yml/badge.svg)](https://github.com/LowellObservatory/DataServants/actions/workflows/docs.yml)
+[![CodeQL](https://github.com/LowellObservatory/DataServants/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/LowellObservatory/DataServants/actions/workflows/codeql-analysis.yml)
+
 Tools for wrangling astronomical instrument data across the Lowell
 Observatory's fleet of data-generating host machines.
 
