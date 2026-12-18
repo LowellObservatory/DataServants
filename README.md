@@ -87,6 +87,8 @@ the same instrument hosts.
 - **Tests** — `pip install -e ".[test]" && pytest`. The CI matrix
   runs the import smoke tests on Python 3.10 through 3.14 for every
   pull request.
+- **Lint** — `pylint dataservants` (config in `pylintrc`, same gate as
+  ligmos); runs on every pull request.
 - **Docs** — `pip install -r docs/requirements.txt && sphinx-build
   -b html -W docs/source docs/_build/html`. CI builds with `-W`
   (warnings as errors) on every pull request and deploys the built
