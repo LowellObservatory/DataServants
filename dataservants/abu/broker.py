@@ -14,8 +14,6 @@ Holds the handlers for the broker topics Abu subscribes to that are not
 simple XML payloads.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from .helpers import xmlParserCatcher
 
 

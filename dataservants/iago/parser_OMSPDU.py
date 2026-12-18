@@ -16,8 +16,6 @@ detent replies) and PDU outlet status messages, then writes InfluxDB
 packets tagged per card IP, port, type, and axis.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos import utils
 
 

@@ -16,8 +16,6 @@ table sends Mesa broker topics to the appropriate handlers: the NASA
 the Lorax dome-controller JSON topic.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils import amqListeners as amqL
 
 from .parser_purpleair import parserPurpleAir

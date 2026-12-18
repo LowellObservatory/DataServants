@@ -16,8 +16,6 @@ does a single requested action and exits, and multiple instances may
 run at the same time.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from dataservants import yvette
 
 

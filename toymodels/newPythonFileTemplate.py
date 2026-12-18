@@ -13,8 +13,6 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
-
 
 def function1():
     """One line description.

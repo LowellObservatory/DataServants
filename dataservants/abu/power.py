@@ -14,8 +14,6 @@ Turns the attribute-style "XML" that the i-SENSE voltage monitor
 produces into a schema-friendly XML packet for the broker.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import xmltodict as xmld
 
 from .helpers import xmlParserCatcher

@@ -16,8 +16,6 @@ actions are defined in ``ligmos.utils``, but the actual formatting for
 the remote actions are defined in :mod:`dataservants.yvette.remote`.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import sys
 import json
 

@@ -14,8 +14,6 @@ These are complex actions that usually involve Yvette, in addition
 to some extra processing logic to make sure things are all ok.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import datetime as dt
 
 from ligmos import utils

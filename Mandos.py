@@ -17,8 +17,6 @@ the "old" data there is safely stored locally before it can be
 cleaned.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import time

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataservants"
+version = "0.5.0"
+description = "Modules for handling data spread across a variety of data-generating host machines"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MPL-2.0"
+authors = [
+    {name = "Ryan T. Hamilton", email = "rhamilton@lowell.edu"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    # ligmos is a sibling project (not on PyPI); pulled from GitHub
+    "ligmos @ git+https://github.com/LowellObservatory/ligmos.git",
+    "numpy",
+    "pytz",
+    "requests",
+    "xmltodict",
+]
+
+[project.optional-dependencies]
+# xxhash is imported lazily/guarded in yvette; without it the hashing
+# routines fall back to stdlib sha1
+hashing = ["xxhash"]
+test = ["coverage", "pytest"]
+dev = ["check-manifest", "pylint"]
+
+[project.urls]
+Homepage = "https://github.com/astrobokonon/DataServants"
+Repository = "https://github.com/astrobokonon/DataServants"
+
+[tool.setuptools.packages.find]
+include = ["dataservants*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

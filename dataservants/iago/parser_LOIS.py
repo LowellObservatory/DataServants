@@ -17,8 +17,6 @@ lines, extracts the astrometric/photometric fields and writes them to
 InfluxDB under the ``InstrumentTelemetry`` measurement.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import datetime as dt
 

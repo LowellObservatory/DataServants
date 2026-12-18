@@ -16,8 +16,6 @@ writes InfluxDB packets. Unmapped fields are stored as a metadata
 bucket so nothing is lost.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils.packetizer import makeInfluxPacket
 
 

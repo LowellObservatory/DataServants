@@ -15,8 +15,6 @@ table sends the OMS PDU broker topics to the appropriate handlers: the
 ``joeStage`` XML topic and the custom PDU/stage-result parsers.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils import amqListeners as amqL
 
 from .parser_OMSPDU import parserPDU, parserStageResult

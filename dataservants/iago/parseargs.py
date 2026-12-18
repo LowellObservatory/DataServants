@@ -14,8 +14,6 @@ Provides the Iago-specific additions to the shared argument parser used
 by the driver scripts.
 """
 
-from __future__ import division, print_function, absolute_import
-
 
 def extraArguments(parser):
     """ADDITIONAL command line arguments that Iago will use.

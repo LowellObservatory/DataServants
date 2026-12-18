@@ -16,8 +16,6 @@ Clark and Timo weather-station XML topics and the PurpleAir
 air-quality topic, which uses the custom parser.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils import amqListeners as amqL
 
 from .parser_purpleair import parserPurpleAir

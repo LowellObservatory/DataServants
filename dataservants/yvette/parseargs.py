@@ -15,8 +15,6 @@ instrument hosts; this module defines all of her command line
 interface.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import argparse as argp
 
 

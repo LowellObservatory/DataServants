@@ -16,8 +16,6 @@ uniform error handling (timeouts and bad responses both surface as a
 exception type.
 """
 
-from __future__ import division, print_function, absolute_import
-
 
 from requests import get, post
 from requests.exceptions import ConnectionError as RCE

@@ -16,8 +16,6 @@ in InfluxDB. As a side job, it also pings the extra internal/external
 network locations listed in the ``--extraPings`` conf file.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import time

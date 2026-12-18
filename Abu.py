@@ -17,8 +17,6 @@ The actual *storage* of data is still relegated to "Iago" to
 keep things at least a little consistent on that front.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import time

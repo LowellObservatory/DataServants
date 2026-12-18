@@ -16,8 +16,6 @@ table sends LOIS broker topics to the appropriate handlers: the
 all go to the shared LOIS log parser.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils import amqListeners as amqL
 
 from .parser_LOIS import parserLOlogs
