@@ -12,7 +12,7 @@
 
 action* functions provide the interface between the command line and the
 lower level routines internal to Yvette that actually do the work
-(such as :mod:`dataservants.utils.files` or :mod:`dataservants.utils.cpumem`).
+(such as ``ligmos.utils.files`` or ``ligmos.utils.cpumem``).
 """
 
 from __future__ import division, print_function, absolute_import
@@ -24,11 +24,33 @@ from ligmos import utils
 
 
 def rStringVerify(baseYcmd, ldir, filetype):
+    """Build the Yvette command string to verify hashes in a directory.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+        ldir: Directory whose hash files should be verified.
+        filetype: Wildcard mask for the files to verify.
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s --verify %s --filetype %s" % (baseYcmd, ldir, filetype)
     return fcmd
 
 
 def rStringLookNew(baseYcmd, bdir, dirmask, newage=2):
+    """Build the Yvette command string to look for new data directories.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+        bdir: Base directory to look in for data directories.
+        dirmask: Regular expression for matching data directory names.
+        newage: Maximum age (days) of a directory to still count as
+            new. Defaults to 2.
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s -l %s -r %s --rangeNew %d" % (baseYcmd,
                                              bdir,
                                              dirmask,
@@ -37,6 +59,20 @@ def rStringLookNew(baseYcmd, bdir, dirmask, newage=2):
 
 
 def rStringLookOld(baseYcmd, bdir, dirmask, newage=2, oldage=365):
+    """Build the Yvette command string to look for old data directories.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+        bdir: Base directory to look in for data directories.
+        dirmask: Regular expression for matching data directory names.
+        newage: Age (days) below which directories are ignored.
+            Defaults to 2.
+        oldage: Maximum age (days) of a directory to still count as
+            old. Defaults to 365.
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s -o %s -r %s --rangeOld %d --oldest %d" % (baseYcmd,
                                                          bdir,
                                                          dirmask,
@@ -45,31 +81,78 @@ def rStringLookOld(baseYcmd, bdir, dirmask, newage=2, oldage=365):
 
 
 def rStringCheckProcess(baseYcmd, name='lois'):
+    """Build the Yvette command string to check a named process.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+        name: Name of the process to look for. Defaults to 'lois'.
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s --checkProcess %s" % (baseYcmd, name)
     return fcmd
 
 
 def rStringSpace(baseYcmd, mdir):
+    """Build the Yvette command string to check free space.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+        mdir: Directory whose free space should be checked.
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s -f %s" % (baseYcmd, mdir)
     return fcmd
 
 
 def rStringStats(baseYcmd):
+    """Build the Yvette command string to check CPU and RAM stats.
+
+    Args:
+        baseYcmd: Base Yvette command line (see ``commandYvetteSimple``).
+
+    Returns:
+        fcmd: Command string to send to Yvette.
+    """
     fcmd = "%s --cpumem" % (baseYcmd)
     return fcmd
 
 
 def commandYvetteSimple(eSSH, baseYcmd, args, iobj, cmd, debug=False):
-    """
+    """Send a simple, unadorned command to Yvette and return the answer.
+
     A simplifier to cut down on copy-and-paste-itis for commands that
-    don't need extra processing to store results
+    don't need extra processing to store results. Maps the short
+    command name (``findnew``, ``findold``, or ``verify``) to the
+    matching command-string builder, sends the command over SSH, and
+    decodes Yvette's JSON response.
 
-        In this case, the return value from Yvette will look like this:
-        .. code-block:: python
+    In this case, the return value from Yvette will look like this:
 
-            fnd = {"DirsNew":
-                    (2, ["/mnt/lemi/lois/20180305a",
-                    "/mnt/lemi/lois/20180306a"])}
+    .. code-block:: python
+
+        fnd = {"DirsNew":
+                (2, ["/mnt/lemi/lois/20180305a",
+                "/mnt/lemi/lois/20180306a"])}
+
+    Args:
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
+        baseYcmd: Base Yvette command line to prefix the command with.
+        args: Parsed command line arguments (``rangeNew``,
+            ``rangeOld``, ``oldest``).
+        iobj: InstrumentHost instance for the target (srcdir, dirmask,
+            filemask).
+        cmd: Short command name: 'findnew', 'findold', or 'verify'.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
+
+    Returns:
+        fnd: Dict parsed from Yvette's JSON response, or None if
+        ``cmd`` was not recognized.
     """
     # Make comparisons a bit easier
     cmd = cmd.lower()
@@ -97,7 +180,34 @@ def commandYvetteSimple(eSSH, baseYcmd, args, iobj, cmd, debug=False):
 
 def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
                   db=None, debug=False):
-    """
+    """Check a named process on the remote machine and record its stats.
+
+    Sends the process check command to Yvette and makes two kinds of
+    InfluxDB-style packets from her JSON answer:
+
+    - A single "status" heartbeat packet (boottime, hostname,
+      ``SearchEnabled``, ``ProcessNotFound``, ``lastchecked``) so the
+      dashboard can tell that the search actually occurred, even when
+      the process isn't found.
+    - One packet per matching PID (age, createtime, cmdline,
+      num_threads, status, pid, ppid, terminal), tagged with
+      ``type`` of ``binLOIS``, ``scriptLOIS``, or ``generic`` based on
+      the process's executable path.
+
+    Args:
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
+        baseYcmd: Base Yvette command line to prefix the command with.
+        iobj: InstrumentHost instance for the target (host, tablename).
+        procName: Name of the process to look for. Defaults to 'lois'.
+        db: InfluxDB connection with a ``singleCommit`` method; packets
+            are only committed when this is not None.
+            Defaults to None.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
+
+    Returns:
+        packets: List of InfluxDB-style packets made from the answer.
     """
     # A place to store any/all packets that are made here, to be returned
     packets = []
@@ -248,51 +358,46 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
 def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
     """Check free space at the specified directory.
 
-    Uses a `Paramiko <http://docs.paramiko.org/en/latest/>`_ SSH
-    connection to execute commands to a :obj:`dataservants.yvette` instance
-    running on a remote target machine.
-
-    The main function called on the remote side is
-    :func:`dataservants.utils.files.checkFreeSpace`.
+    Uses an SSH connection (via the ``ligmos.utils.ssh`` handler) to
+    execute a command against a Yvette instance running on a remote
+    target machine. The main function called on the remote side is
+    ``ligmos.utils.files.checkFreeSpace``.
 
     Args:
-        eSSH (:class:`dataservants.utils.ssh.SSHHandler`)
-            Class describing parameters needed to open SSH connection to
-            instantiated class's host.
-        baseYcmd (:obj:`str`)
-            String describing how to properly start Yvette on the target.
-            Should include any necessary EXPORT statements before calling
-            python to take care of any environment problems.
-        iobj (:class:`dataservants.utils.common.InstrumentHost`)
-            Class containing instrument machine target information
-            populated via :func:`dataservants.utils.confparsers.parseInstConf`.
-        dbname (:obj:`str`, optional)
-            InfluxDB database name in which to write the results. Defaults to
-            None, in which case the InfluxDB packet is constructed but
-            not written anywhere.
-        debug (:obj:`bool`)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        eSSH: SSHHandler instance describing the parameters needed to
+            open the SSH connection to the target host.
+        baseYcmd: String describing how to properly start Yvette on the
+            target. Should include any necessary EXPORT statements
+            before calling python to take care of any environment
+            problems.
+        iobj: InstrumentHost instance containing the instrument machine
+            target information (host, srcdir, tablename), populated via
+            the instrument config parser in the ligmos package.
+        db: InfluxDB connection with a ``singleCommit`` method; the
+            packet is only committed when this is not None, in which
+            case the InfluxDB packet is constructed but not written
+            anywhere. Defaults to None.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        packet (:obj:`list` of :obj:`dicts`)
-            Dictionary in the style of an InfluxDB data packet, containing
-            measurement name, timestamp, tag(s), and the actual values.
-            The packet's main key is :obj:`FreeSpace` and the values
-            are in `GiB <https://en.wikipedia.org/wiki/Gibibyte>`_
-            (2**30 bytes == 1 GiB) to prevent 32-bit integer overflows
-            that were occuring when doing math with the original values
-            reported by :func:`os.statvfs` in bytes.
+        packet: InfluxDB-style packet (list of dicts) containing the
+        measurement name, timestamp, tag(s), and the actual values.
+        The packet's main key is ``FreeSpace`` and the values are in
+        GiB (2**30 bytes == 1 GiB) to prevent 32-bit integer overflows
+        that were occuring when doing math with the original values
+        reported by ``os.statvfs`` in bytes.
 
-            .. code-block:: python
+        .. code-block:: python
 
-                packet = [{'measurement': 'FreeSpace',
-                           'tags': {'host': 'rc1'},
-                           'time': datetime.datetime(2018, 3, 6,
-                                                     21, 51, 30, 255864),
-                           'fields': {'path': '/data/lois/dct/gwaves',
-                                      'total': 402.3735809326172,
-                                      'free': 268.3059501647949,
-                                      'percentfree': 0.67}}]
+            packet = [{'measurement': 'FreeSpace',
+                       'tags': {'host': 'rc1'},
+                       'time': datetime.datetime(2018, 3, 6,
+                                                 21, 51, 30, 255864),
+                       'fields': {'path': '/data/lois/dct/gwaves',
+                                  'total': 402.3735809326172,
+                                  'free': 268.3059501647949,
+                                  'percentfree': 0.67}}]
     """
     # In case of emergency
     superdebug = False
@@ -346,55 +451,49 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
 def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     """Check CPU and RAM information on the remote machine.
 
-    Uses a `Paramiko <http://docs.paramiko.org/en/latest/>`_ SSH
-    connection to execute commands to a :obj:`dataservants.yvette` instance
-    running on a remote target machine.
-
-    The main function called on the remote side is
-    :func:`dataservants.utils.files.checkFreeSpace`.
+    Uses an SSH connection (via the ``ligmos.utils.ssh`` handler) to
+    execute a command against a Yvette instance running on a remote
+    target machine. The main functions called on the remote side are
+    the CPU/memory helpers in ``ligmos.utils.cpumem``.
 
     Args:
-        eSSH (:class:`dataservants.utils.ssh.SSHHandler`)
-            Class describing parameters needed to open SSH connection to
-            instantiated class's host.
-        iobj (:class:`dataservants.utils.common.InstrumentHost`)
-            Class containing instrument machine target information
-            populated via :func:`dataservants.utils.confparsers.parseInstConf`.
-        baseYcmd (:obj:`str`)
-            String describing how to properly start Yvette on the target.
-            Should include any necessary EXPORT statements before calling
-            python to take care of any environment problems.
-        dbname (:obj:`str`, optional)
-            InfluxDB database name in which to write the results. Defaults to
-            None, in which case the InfluxDB packet is constructed but
-            not written anywhere.
-        debug (:obj:`bool`)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        eSSH: SSHHandler instance describing the parameters needed to
+            open the SSH connection to the target host.
+        iobj: InstrumentHost instance containing the instrument machine
+            target information (host, tablename), populated via the
+            instrument config parser in the ligmos package.
+        baseYcmd: String describing how to properly start Yvette on the
+            target. Should include any necessary EXPORT statements
+            before calling python to take care of any environment
+            problems.
+        db: InfluxDB connection with a ``singleCommit`` method; the
+            packet is only committed when this is not None, in which
+            case the InfluxDB packet is constructed but not written
+            anywhere. Defaults to None.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        packet (:obj:`list` of :obj:`dicts`)
-            Dictionary in the style of an InfluxDB data packet, containing
-            measurement name, timestamp, tag(s), and the actual values.
-            The packet's main key is :obj:`MachineStats` and the values
-            are in percent (0-1) for the CPU stats and in
-            `GiB <https://en.wikipedia.org/wiki/Gibibyte>`_ for the memory
-            stats.
+        packet: InfluxDB-style packet (list of dicts) containing the
+        measurement name, timestamp, tag(s), and the actual values.
+        The packet's main key is ``MachineStats`` and the values are
+        in percent (0-1) for the CPU stats and in GiB for the memory
+        stats.
 
-            .. code-block:: python
+        .. code-block:: python
 
-                packet = [{'measurement': 'MachineStats',
-                           'tags': {'host': 'rc2'},
-                           'time': datetime.datetime(2018, 3, 6,
-                                                     21, 38, 38, 581119),
-                           'fields': {'cpuUser': 0.5,
-                                      'cpuSys': 0.5,
-                                      'cpuIdle': 97.5,
-                                      'cpuIO': 1.5,
-                                      'memTotal': 3.828460693359375,
-                                      'memAvail': 2.8249664306640625,
-                                      'memActive': 2.1589126586914062,
-                                      'memPercent': 0.7378857083642218}}]
-
+            packet = [{'measurement': 'MachineStats',
+                       'tags': {'host': 'rc2'},
+                       'time': datetime.datetime(2018, 3, 6,
+                                                 21, 38, 38, 581119),
+                       'fields': {'cpuUser': 0.5,
+                                  'cpuSys': 0.5,
+                                  'cpuIdle': 97.5,
+                                  'cpuIO': 1.5,
+                                  'memTotal': 3.828460693359375,
+                                  'memAvail': 2.8249664306640625,
+                                  'memActive': 2.1589126586914062,
+                                  'memPercent': 0.7378857083642218}}]
 
     .. note::
         OS X does not support or report 'iowait' so this statistic will
@@ -473,21 +572,24 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
 def decodeAnswer(ans, debug=False):
     """Parse the JSON formatted output from Yvette.
 
-    Yvette's main code :func:`dataservants.yvette.tidy.beginTidying` returns
-    both the return value and the result in a JSON formatted response.  Given
-    that JSON result, parse it and return just the answer if the return value
-    was 0 indicating a successfully completed request.
+    Yvette's main code (``beginTidying`` in
+    :mod:`dataservants.yvette.tidy`) returns both the return value and
+    the result in a JSON formatted response.  Given that JSON result,
+    parse it and return just the answer if the return value was 0
+    indicating a successfully completed request.
 
     Args:
-        ans (:obj:`json`)
-            JSON formatted response from Yvette
-        debug (:obj:`bool`)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        ans: Tuple of (return code, response string) from the SSH
+            command that ran Yvette (as returned by
+            ``sendCommand``).
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
+
     Returns:
-        final (:obj:`dict`)
-            Dict formatted answer from Yvette, parsed only if the return
-            status (ans[0]) was success (0) and the result (ans[1])
-            isn't an empty str.
+        final: Dict formatted answer from Yvette, parsed only if the
+        return status (ans[0]) was success (0; -1 is also accepted,
+        since some servers don't report an exit status) and the result
+        (ans[1]) isn't an empty string.
     """
     final = {}
     # Sometimes servers just don't give an exit status because they're bastards

@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for iSense site power data.
 
-Further description.
+Turns the attribute-style "XML" that the i-SENSE voltage monitor
+produces into a schema-friendly XML packet for the broker.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -21,9 +22,22 @@ from .helpers import xmlParserCatcher
 
 
 def parseiSense(msg, rootKey=None):
-    """
-    Translate the "XML" file that the i-SENSE voltage monitor puts out
-    into something that fits easier into the XML schema/parsing way of life.
+    """Translate i-SENSE monitor output into a broker-ready XML packet.
+
+    The i-SENSE device emits an "XML" document whose measurements are
+    attributes rather than elements. This parses it, flattens each
+    ``attribute`` entry (keyed by its ``@id``) into a plain dict under
+    a single root key, and re-serializes it as a pretty-printed XML
+    string.
+
+    Args:
+        msg: The raw i-SENSE message string.
+        rootKey: Root element name for the output document.
+            Defaults to None, which uses 'isense'.
+
+    Returns:
+        npacket: A pretty-printed XML string, or None if the message
+        could not be parsed.
     """
     pdict = xmlParserCatcher(msg)
 

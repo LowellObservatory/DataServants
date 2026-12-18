@@ -24,8 +24,33 @@ from .. import yvette
 
 
 def cleanRemote(eSSH, baseYcmd, args, iobj):
-    """
-    TODO: Include timeout/maxtime stuff here
+    """Verify old remote data is safely stored locally, then mark it clean.
+
+    Walks the "old" data directories on the instrument host and, for
+    each one, runs a multi-stage check before declaring it deletable:
+
+    1. Make sure the local destination directory exists (abort if not).
+    2. Get the list of old directories on the instrument host via
+       Yvette's ``findold`` command.
+    3. Have Yvette verify each old directory on her side (this makes
+       manifests in directories that don't have them). If any file
+       fails its hash check there, warn about possible data shenanigans
+       or corruption and stop.
+    4. If the remote checks pass and the directory exists locally,
+       fetch Yvette's hash file over SFTP and compare it against the
+       local hash file (building a local manifest first if none exists
+       yet). A directory is only deletable if every remote file exists
+       locally with a matching hash; otherwise a retransfer is needed.
+
+    Args:
+        eSSH: SSH connection object for the instrument host (with
+            ``openSFTP``/``getFile``/``closeSFTP`` methods).
+        baseYcmd: Base Yvette command line to run remotely.
+        args: Parsed command line arguments (e.g. ``debug``,
+            ``hashtype``).
+        iobj: InstrumentHost instance for the target (host, srcdir,
+            destdir, filemask). ``srcdir`` is temporarily repointed at
+            each old directory and restored at the end.
     """
     # For debugging alarms
     startt = dt.datetime.utcnow()

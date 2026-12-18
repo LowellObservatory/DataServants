@@ -1,24 +1,18 @@
-dataservants.alfred package
-===========================
-
-Usage
------
-
-.. program-output:: python ../../dataservants/alfred/parseargs.py --help
-
-
-Submodules
-----------
-
-.. toctree::
-
-   dataservants.alfred.parseargs
-   dataservants.alfred.valet
-
-Module contents
----------------
+Alfred: the instrument monitor
+==============================
 
 .. automodule:: dataservants.alfred
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   :members:
+
+Alfred modules
+--------------
+
+.. automodule:: dataservants.alfred.parseargs
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: dataservants.alfred.tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:

@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Broker message handlers for Abu.
 
-Further description.
+Holds the handlers for the broker topics Abu subscribes to that are not
+simple XML payloads.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -19,4 +20,11 @@ from .helpers import xmlParserCatcher
 
 
 def amqStats(msg):
+    """Handler for AMQ stats messages.
+
+    Currently a stub that does nothing with the message.
+
+    Args:
+        msg: The message body.
+    """
     pass

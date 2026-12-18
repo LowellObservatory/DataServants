@@ -1,20 +1,29 @@
-.. Data Servants documentation master file, created by
-   sphinx-quickstart on Mon Mar  5 12:42:19 2018.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+.. DataServants documentation master file, created by sphinx-quickstart.
 
-Welcome to Data Servants's documentation!
-=========================================
+Welcome to DataServants's documentation!
+========================================
+
+DataServants is a collection of "data servants" that wrangle astronomical
+data at Lowell Observatory. Each servant is a top-level driver script that
+reads a config file (see the ``config/`` directory in the repository) and
+spawns worker processes to poll instruments (weather stations, power meters,
+air-quality sensors, photometers), consume broker messages, or transfer
+files between hosts. Data is published to an ActiveMQ broker and/or
+InfluxDB.
 
 .. toctree::
-   :maxdepth: 3
-   :caption: Contents:
-   :numbered:
+   :maxdepth: 2
+   :caption: API reference:
 
-   Wadsworth: The Data Butler <dataservants.wadsworth>
-   Yvette: The Data Maid <dataservants.yvette>
-   Alfred: The Instrument Monitor <dataservants.alfred>
-   Utilities <dataservants.utils>
+   The dataservants package <dataservants>
+   Top-level driver scripts <scripts>
+
+.. note::
+
+   Two parts of the repository are intentionally not autodoc'd: the
+   ``toymodels`` package (throwaway test scripts, no package
+   ``__init__.py``) and ``confDebugging.py`` (it opens broker connections
+   at import time). Their modules are still documented in source.
 
 Indices and tables
 ==================

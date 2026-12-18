@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Build the ActiveMQ consumer for the Mesa site.
 
-Further description.
+Constructs a ``LIGBaseConsumer`` (from the ligmos package) whose routing
+table sends Mesa broker topics to the appropriate handlers: the NASA
+42-inch LOUI telemetry XML topic, the PurpleAir air-quality topic, and
+the Lorax dome-controller JSON topic.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -21,7 +24,21 @@ from .parser_purpleair import parserPurpleAir
 
 
 def MesaConsumer(dbconn=None):
-    """
+    """Build and return the Mesa site broker consumer.
+
+    Assembles the topic routing tables and passes them to a
+    ``LIGBaseConsumer``. ``LOUI.nasa42.loisTelemetry`` is an XML-schema
+    topic, ``lig.aqi.purpleair.mesa.outside`` goes to
+    ``parserPurpleAir``, and the Lorax dome-controller status topic is
+    plain JSON.
+
+    Args:
+        dbconn: Database connection object handed to the consumer for
+            writing parsed data. Defaults to None.
+
+    Returns:
+        consumer: A ``LIGBaseConsumer`` instance configured with the Mesa
+        topic routes, ready to start consuming messages.
     """
     # Topics that can be parsed directly via XML schema
     tXML = ['LOUI.nasa42.loisTelemetry']

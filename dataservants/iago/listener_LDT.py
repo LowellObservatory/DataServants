@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Build the ActiveMQ consumer for the LDT site.
 
-Further description.
+Constructs a ``LIGBaseConsumer`` (from the ligmos package) whose routing
+table sends LDT broker topics to the appropriate handlers: XML-schema
+topics, bare float/string/bool topics, JSON power-meter topics, and
+custom parsers (PurpleAir air-quality and light-path information).
 """
 
 from __future__ import division, print_function, absolute_import
@@ -22,7 +25,19 @@ from .parser_purpleair import parserPurpleAir
 
 
 def LDTConsumer(dbconn=None):
-    """
+    """Build and return the LDT site broker consumer.
+
+    Assembles the topic routing tables (XML, float, string, bool, JSON,
+    and special/custom parser routes) and passes them to a
+    ``LIGBaseConsumer``.
+
+    Args:
+        dbconn: Database connection object handed to the consumer for
+            writing parsed data. Defaults to None.
+
+    Returns:
+        consumer: A ``LIGBaseConsumer`` instance configured with the LDT
+        topic routes, ready to start consuming messages.
     """
     # Topics that can be parsed directly via XML schema
     tXML = ['AOS.AOSPubDataSV.AOSDataPacket',

@@ -8,9 +8,23 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for Boltwood Clarity II cloud sensor data files.
 
-Further description.
+Turns the 20-field Clarity II output into an XML packet for the
+broker, translating the numeric flag codes (moisture, clouds, wind,
+rain, light, closure suggestion) into human-readable values.
+
+Note: Boltwood ClarityII v3.008 and v3.009 don't actually follow their
+own datasheet, so the output will be 20 fields and not 21; the last one
+is supposed to show the status of the alert/relay but it's never
+there.
+
+Example input (two lines of 10 space-separated fields):
+
+    Date       Time        T V  SKY      AMB   CASE    WIND HUM
+    2021-04-27 16:16:23.46 C K  -18.0    8.8   20.8    3.1  53
+    DEW  HEA R W Since Now()        c w r d C
+    -0.3   0 0 0 00002 044313.67804 2 1 1 3 1
 """
 
 from __future__ import division, print_function, absolute_import
@@ -24,16 +38,29 @@ import xmltodict as xmld
 def boltwood_clarityii(msg,
                        rootname="BoltwoodCloudSensorII",
                        timezone='US/Arizona'):
-    """
-    Boltwood ClarityII v3.008 and v3.009 don't actually follow their own
-    datasheet, so the output will be 20 fields and not 21; the last one
-    is supposed to show the status of the alert/relay but it's never there.
+    """Parse a Boltwood Clarity II data file into an XML packet.
 
-    Date       Time        T V  SKY      AMB   CASE    WIND HUM
-    2021-04-27 16:16:23.46 C K  -18.0    8.8   20.8    3.1  53
+    The file must contain exactly 20 space-separated fields after the
+    date and time. The date/time are localized to the writer's
+    timezone (the sensor runs on Windows in local time, so
+    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    Temperature and wind units, the flag codes (rain, moisture,
+    clouds, wind, light, closure), and the raw flag integers are all
+    included in the output; the raw sky temperature is recovered as
+    sky-minus-ambient plus ambient. The ``junk`` field (the sensor's
+    ``Now()`` value) is skipped.
 
-    DEW  HEA R W Since Now()        c w r d C
-    -0.3   0 0 0 00002 044313.67804 2 1 1 3 1
+    Args:
+        msg: The data file contents as a string (two lines, 20 fields
+            total).
+        rootname: Root element name for the output XML.
+            Defaults to 'BoltwoodCloudSensorII'.
+        timezone: IANA timezone name of the machine that wrote the
+            data file. Defaults to 'US/Arizona'.
+
+    Returns:
+        npacket: A pretty-printed XML string, or an empty string if
+        the file did not have the expected field count.
     """
     # Default return value
     npacket = ''

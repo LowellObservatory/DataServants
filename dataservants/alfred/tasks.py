@@ -8,8 +8,7 @@
 #
 #  @author: rhamilton
 
-"""Tasks that Alfred nominally does that don't involve Yvette at all.
-"""
+"""Tasks that Alfred nominally does that don't involve Yvette at all."""
 
 from __future__ import division, print_function, absolute_import
 
@@ -23,36 +22,38 @@ from ligmos import utils
 def actionPing(iobj, db=None, debug=False):
     """Ping a remote machine and record its response.
 
-    Pings a remote machine, recording its average response time if that
-    time is within the number of seconds indicated by timeout.
+    Pings a remote machine, recording its average response time if
+    that time is within the number of seconds indicated by timeout.
 
-    The main function called on the remote side is
-    :func:`dataservants.utils.pingaling.ping`.
+    The main function called on the remote side is the ``ping``
+    helper in the ligmos package (``ligmos.utils.pingaling``).
 
     Args:
-        iobj (:class:`dataservants.utils.common.InstrumentHost`)
-            Class containing instrument machine target information
-            populated via :func:`dataservants.utils.confparsers.parseInstConf`.
-        db ()
-            UPDATE ME
-        debug (:obj:`bool`)
-            Bool to trigger additional debugging outputs. Defaults to False.
+        iobj: InstrumentHost instance containing the instrument
+            machine target information (host, port, tablename),
+            populated by the instrument config parser in the ligmos
+            package.
+        db: Database connection with a ``singleCommit`` method; the
+            packet is only committed when this is not None.
+            Defaults to None.
+        debug: Bool to trigger additional debugging outputs.
+            Defaults to False.
 
     Returns:
-        packet (:obj:`list` of :obj:`dicts`)
-            Dictionary in the style of an InfluxDB data packet, containing
-            measurement name, timestamp, tag(s), and the actual values.
-            The packet's main key is :obj:`PingResults` and the values
-            are in milliseconds (ms) for 'ping' and integer for 'dropped'.
+        packet: InfluxDB-style packet (list of dicts) containing the
+        measurement name, timestamp, tag(s), and the actual values.
+        The packet's main key is ``PingResults`` and the values are in
+        milliseconds (ms) for ``ping`` and integer for ``dropped``
+        (plus a ``dns`` resolution flag).
 
-            .. code-block:: python
+        .. code-block:: python
 
-                packet = [{'measurement': 'PingResults',
-                           'tags': {'host': 'rc2'},
-                           'time': datetime.datetime(2018, 3, 6,
-                                                     21, 51, 49, 972034),
-                           'fields': {'ping': 2.7909278869628906,
-                                      'dropped': 0}}]
+            packet = [{'measurement': 'PingResults',
+                       'tags': {'host': 'rc2'},
+                       'time': datetime.datetime(2018, 3, 6,
+                                                 21, 51, 49, 972034),
+                       'fields': {'ping': 2.7909278869628906,
+                                  'dropped': 0}}]
     """
     # In case of emergency
     # superdebug = debug

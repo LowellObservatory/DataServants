@@ -8,6 +8,15 @@
 #
 #   @author: rhamilton
 
+"""Iago driver: the ActiveMQ Parrot.
+
+Multi-listener AMQ consumer. Each ``topic-*`` section in
+``./config/iago.conf`` defines one listener (LDT, OMSPDU, LOIS, Mesa,
+or MarsHill) bound to its own broker connection and InfluxDB
+database; the main loop has no real work of its own - it just keeps
+all the connections alive and lets the listeners do the work.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 import os
@@ -23,7 +32,18 @@ from dataservants import iago
 
 
 def main():
-    """
+    """Main loop for the Iago multi-listener AMQ consumer.
+
+    Uses the standard ligmos worker constructor (``toServeMan``) with
+    ``./config/iago.conf`` and Iago's extra arguments, prints the
+    instance preamble, and connects to the configured InfluxDB
+    databases. For each ``topic-*`` config section, builds the
+    matching per-station listener (or falls back to a Parrot listener
+    that just echoes messages if the type is unknown) and opens a
+    dedicated broker connection for it. The semi-infinite loop then
+    only re-checks each broker connection (in small sleep chunks, so
+    SIGTERM is answered promptly) until it exits, after which every
+    broker is disconnected and STDOUT/STDERR are restored.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).

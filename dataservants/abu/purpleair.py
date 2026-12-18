@@ -8,9 +8,13 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Preprocessor for PurpleAir sensor JSON.
 
-Further description.
+Sanitizes raw PurpleAir PA-II JSON (boot-time ``nan`` values, 1970-
+epoch timestamps after reboots or NTP failures) by adding the query
+timestamp, a local PM2.5 confidence statistic, and an Influx-friendly
+millisecond timestamp, then converts the result into an XML packet for
+the broker.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -26,7 +30,41 @@ import xmltodict as xmld
 
 def purplePreparer(data, querytimeDT,
                    serverTZ="US/Arizona", devType="PurpleAir_PA-II"):
-    """
+    """Prepare a raw PurpleAir JSON payload for the broker.
+
+    The JSON is parsed and the following are added/corrected:
+
+    - ``deviceType`` and ``queryTS`` (the receive-time timestamp, since
+      the sensor's own timestamps can't be fully trusted).
+    - Any field holding the string ``nan`` (a boot-up artifact) is
+      removed.
+    - ``DateTime`` is parsed, marked UTC, localized to the server
+      timezone, and re-stored as ``odataTS``. If the sensor reports a
+      1970 (Unix 0) epoch time - i.e. it rebooted or lost its
+      connection so NTP never ran - the query timestamp is used
+      instead.
+    - ``influx_ts_ms`` (the timestamp in epoch milliseconds) and
+      ``pm2.5_atm_stddev`` / ``pm2.5_atm_variance`` computed over the
+      two PM2.5 channels, as a local proxy for measurement confidence.
+
+    The cleaned dict is serialized as XML under a
+    ``PurpleAirSensor`` root.
+
+    Args:
+        data: The raw PurpleAir JSON string (an empty string is
+            ignored).
+        querytimeDT: The timestamp of the query/receive, used as the
+            fallback when the sensor's timestamp is in the 1970 epoch.
+        serverTZ: IANA timezone name of the data server.
+            Defaults to 'US/Arizona'.
+        devType: The sensor device type. Only the PA-II is handled;
+            any other value returns None. Defaults to
+            'PurpleAir_PA-II'.
+
+    Returns:
+        paxml: A pretty-printed XML string, or None if the input was
+        empty, the device type is not handled, or an error occurred
+        (the error is printed).
     """
     paxml = None
 

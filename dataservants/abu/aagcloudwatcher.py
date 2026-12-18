@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Parser for AAG Cloud Watcher data files.
 
-Further description.
+Turns the two-line (header line + value line) AAG Cloud Watcher CSV
+output into an XML packet suitable for the broker.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -24,7 +25,27 @@ import xmltodict as xmld
 def aagcloudwatcher(msg,
                     rootname="AAGCloudWatcher",
                     timezone='US/Arizona'):
-    """
+    """Parse an AAG Cloud Watcher data file into an XML packet.
+
+    The file must contain exactly two comma-separated lines (a header
+    and a value line) with 20 fields after the date and time are
+    popped off. The date/time are localized to the writer's timezone
+    (the sensor runs on Windows in local time, so
+    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    Empty values are dropped, ``RainHeatingPercentage`` has its percent
+    sign stripped, and non-numeric values are kept as strings.
+
+    Args:
+        msg: The data file contents as a string (two lines).
+        rootname: Root element name for the output XML.
+            Defaults to 'AAGCloudWatcher'.
+        timezone: IANA timezone name of the machine that wrote the
+            data file. Defaults to 'US/Arizona'.
+
+    Returns:
+        npacket: A pretty-printed XML string, or None if the file did
+        not have the expected shape (wrong line count or wrong number
+        of fields).
     """
     # File date/time timezone object that we'll need for later
     thisTZ = pytz.timezone(timezone)

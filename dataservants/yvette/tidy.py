@@ -12,7 +12,7 @@
 
 Yvette is designed to live locally on each target machine and remotely called
 upon for work by a task using :mod:`dataservants.wadsworth`.  The remote
-actions are defined in :mod:`dataservants.utils`, but the actual formatting for
+actions are defined in ``ligmos.utils``, but the actual formatting for
 the remote actions are defined in :mod:`dataservants.yvette.remote`.
 """
 
@@ -36,15 +36,19 @@ from . import filehashing
 def nanny(args):
     """Take care of some common user input checks.
 
+    Checks the requested hash type (falling back from 'xx64' to
+    'sha1' if xxhash is not installed, and warning on 'md5') and
+    verifies that the target directory is a valid path on the
+    filesystem.
+
     Args:
-        args (:class:`argparse.Namespace`)
-            Class containing parsed arguments, returned from
-            :func:`dataservants.yvette.parseargs.parseArguments`.
+        args: Parsed arguments (argparse.Namespace), returned from
+            :func:`dataservants.yvette.parseargs.setup_arguments`.
 
     Returns:
-        dirstatus (:obj:`bool`)
-            Bool indicating whether the given directory is a valid path
-            on the filesystem
+        (dirstatus, vdir): Tuple of a bool indicating whether the
+        given directory is a valid path on the filesystem, and the
+        verified/expanded directory path.
     """
     # A tiny bit of nanny code
     hashactions = [args.pack, args.verify, args.clean]
@@ -64,25 +68,24 @@ def nanny(args):
 
 
 def beginTidying(noprint=False):
-    """Main entry point for Yvette, which also handles arguments
+    """Main entry point for Yvette, which also handles arguments.
 
     This will parse the arguments specified in
     :mod:`dataservants.yvette.parseargs` and then act
     accordingly, calling the various functions defined in
-    :mod:`dataservants.utils.files` or :mod:`dataservants.utils.hashes`
+    ``ligmos.utils.files`` or ``ligmos.utils.hashes``.
 
-    If this code is called remotely via :mod:`dataservants.wadsworth` or
-    :mod:`dataservants:alfred` then the interactions are defined in
+    If this code is called remotely via :mod:`dataservants.wadsworth`
+    or :mod:`dataservants.alfred` then the interactions are defined in
     :mod:`dataservants.yvette.remote`.
 
     Args:
-        noprint (:obj:`bool`, optional)
-            Whether to print return value to STDOUT. Defaults to False.
+        noprint: Whether to print return value to STDOUT.
+            Defaults to False.
 
     Returns:
-        rjson (:obj:`dict`)
-            Dictionary of results from specified actions. See
-            :mod:`dataservants.yvette.remote` for specifics on format.
+        rjson: Dictionary of results from specified actions. See
+        :mod:`dataservants.yvette.remote` for specifics on format.
 
     .. note::
         The default hash is `xx64 <https://pypi.python.org/pypi/xxhash/>`_,

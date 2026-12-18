@@ -8,6 +8,12 @@
 #
 #  @author: rhamilton
 
+"""Wadsworth command-line argument extensions.
+
+Provides the Wadsworth-specific additions to the shared argument
+parser used by the driver scripts.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 
@@ -17,7 +23,18 @@ def extraArguments(parser):
     Implies that they already contain the default set so there's no
     setup of the parser details/format/whatever.
 
-    If there are none, it just returns the parser unchanged.
+    Adds the archiving window options: ``--rangeNew`` (maximum age in
+    days of a directory to still be actively archived, default 7),
+    ``--rangeOld`` (maximum age in days before a directory will be
+    cleared, default 21), ``--oldest`` (age in days beyond which
+    directories are ignored, default 180), and ``--hashtype`` (hash
+    for file integrity checks, default 'xx64').
+
+    Args:
+        parser: The shared argparse parser to extend.
+
+    Returns:
+        parser: The parser with the Wadsworth options added.
     """
 
     nhstr = 'Maximum age (days) of directory to still be actively archived'

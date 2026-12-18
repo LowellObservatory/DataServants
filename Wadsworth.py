@@ -8,6 +8,14 @@
 #
 #   @author: rhamilton
 
+"""Wadsworth driver: the Data Butler.
+
+For each instrument host, Wadsworth checks free space on the remote
+machine (via Yvette) and buttles (archives) the new data locally
+(rsing the new directories over). See ``main`` for the shared-setup
+details; Mandos uses the same configuration for its cleanup work.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 import os
@@ -21,7 +29,21 @@ from ligmos.workers import workerSetup
 
 
 def defineActions():
-    """
+    """Define the list of per-instrument actions Wadsworth runs.
+
+    Sets up the desired actions using the ``processDescription``
+    helper from the ligmos package to pass things to each
+    function/process more clearly. Two actions are defined, both with
+    empty argument lists (they are filled in per instrument later by
+    ``updateArguments``):
+
+    - ``CheckFreeSpace``: Yvette's remote free-space check
+      (``yvette.remote.actionSpace``), max 120 s.
+    - ``ButtleData``: archive the new remote data locally
+      (``wadsworth.tasks.buttleData``), max 600 s.
+
+    Returns:
+        actions: List of the two processDescription action objects.
     """
     # Renaming import to keep line length sensible
     yvetteR = yvette.remote
@@ -54,7 +76,26 @@ def defineActions():
 
 
 def updateArguments(actions, iobj, args, baseYcmd, db=None):
-    """
+    """Fill in the per-instrument arguments for the defined actions.
+
+    Updates the action list from ``defineActions`` with the actual
+    arguments for the current instrument (the opened SSH connection
+    is added just before calling):
+
+    - ``actions[0]`` (``actionSpace``) gets ``(baseYcmd, iobj)`` with
+      ``db`` and ``debug`` as kwargs.
+    - ``actions[1]`` (``buttleData``) gets ``(baseYcmd, args, iobj)``.
+
+    Args:
+        actions: Action list as returned by ``defineActions``.
+        iobj: InstrumentHost instance for the current instrument.
+        args: Parsed command line arguments.
+        baseYcmd: Base Yvette command line to run remotely.
+        db: InfluxDB connection to commit results to (may be None).
+            Defaults to None.
+
+    Returns:
+        actions: The same action list, updated in place.
     """
     # Update the functions with proper arguments.
     #   (opened SSH connection is added just before calling)
@@ -71,7 +112,20 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
 
 def main():
-    """
+    """Main loop for the Wadsworth data-butler worker.
+
+    Uses the standard ligmos worker constructor (``toServeMan``) with
+    ``./config/wadsworth.conf`` and Wadsworth's extra arguments
+    (archiving window and hash type). It also defines ``baseYcmd``,
+    the command line that runs Yvette.py on the remote host (with a
+    PATH export for the miniconda environment, since some hosts
+    disallow setting random environment variables at SSH login).
+
+    After defining the actions once via ``defineActions``, the
+    semi-infinite loop hands each instrument to the ligmos
+    ``instLooper`` core (which runs the actions over all instruments),
+    then sleeps in 1 s chunks for the nap interval until SIGTERM is
+    received, after which STDOUT/STDERR are restored.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).

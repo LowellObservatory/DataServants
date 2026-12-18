@@ -23,7 +23,22 @@ from .. import yvette
 
 
 def buttleData(eSSH, baseYcmd, args, iobj):
-    """
+    """Buttle (archive) new data from the instrument host locally.
+
+    Makes sure the local destination directory exists, asks Yvette for
+    the list of "new" directories on the instrument host (via her
+    ``findnew`` command), then rsyncs each directory one by one to the
+    local destination so the per-directory transfer stats can be
+    gathered.
+
+    Args:
+        eSSH: SSH connection object for the instrument host (used by
+            the Yvette command wrapper).
+        baseYcmd: Base Yvette command line to run remotely.
+        args: Parsed command line arguments (e.g. ``debug``,
+            ``rangeNew``, ``rangeOld``, ``oldest``).
+        iobj: InstrumentHost instance for the target (host, user,
+            srcdir, destdir).
     """
     # For debugging alarms
     startt = dt.datetime.utcnow()

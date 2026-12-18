@@ -8,9 +8,12 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""HTTP fetching helper for the Abu pollers.
 
-Further description.
+Wraps ``requests.get`` with optional basic auth, a timeout, and
+uniform error handling (timeouts and bad responses both surface as a
+``ConnectionError``) so the calling poll loops only have to catch one
+exception type.
 """
 
 from __future__ import division, print_function, absolute_import
@@ -24,9 +27,31 @@ from requests.auth import HTTPDigestAuth, HTTPBasicAuth
 
 def webgetter(resourceloc, params=None, data=None, user=None, pw=None,
               timeout=6.25):
-    """
-    It’s a good practice to set connect timeouts to slightly larger than
-    a multiple of 3, which is the default TCP packet retransmission window.
+    """Fetch a URL over HTTP GET, with optional basic auth.
+
+    It's a good practice to set connect timeouts to slightly larger
+    than a multiple of 3, which is the default TCP packet retransmission
+    window.
+
+    A timeout or a non-OK HTTP response raises ``ConnectionError``
+    (requests), which the calling loop is expected to catch and handle.
+
+    Args:
+        resourceloc: The URL to fetch.
+        params: Dict of query parameters for the request.
+            Defaults to None.
+        data: Dict or body to send with the request.
+            Defaults to None.
+        user: Username for HTTP basic auth. Defaults to None.
+        pw: Password for HTTP basic auth. Defaults to None.
+        timeout: Request timeout in seconds. Defaults to 6.25, slightly
+            larger than twice the 3-second TCP retransmission window.
+
+    Returns:
+        resp.content: The response body.
+
+    Raises:
+        RCE: On a request timeout or a non-OK HTTP response.
     """
     if user or pw is not None:
         auth = HTTPBasicAuth(user, pw)

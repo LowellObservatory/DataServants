@@ -8,6 +8,14 @@
 #
 #   @author: rhamilton
 
+"""Alfred driver: the Instrument Monitor.
+
+Pings all configured instrument hosts (no SSH involved - the pinging
+is done locally via the ligmos ping helper) and records the results
+in InfluxDB. As a side job, it also pings the extra internal/external
+network locations listed in the ``--extraPings`` conf file.
+"""
+
 from __future__ import division, print_function, absolute_import
 
 import os
@@ -22,7 +30,21 @@ from dataservants import alfred
 
 
 def defineActions():
-    """
+    """Define the list of per-instrument actions Alfred runs.
+
+    Sets up the desired actions using the ``processDescription``
+    helper from the ligmos package to pass things to each
+    function/process more clearly. Only one action is currently
+    defined (Yvette-based actions such as free-space and CPU/RAM
+    checks are commented out for the future), with an empty argument
+    list that is filled in per instrument later by
+    ``updateArguments``:
+
+    - ``CheckPing``: ping the instrument host and record the response
+      (``alfred.tasks.actionPing``), no SSH needed, max 120 s.
+
+    Returns:
+        actions: List of the processDescription action objects.
     """
     # Renaming import to keep line length sensible
     # yvetteR = yvette.remote
@@ -73,7 +95,26 @@ def defineActions():
 
 
 def updateArguments(actions, iobj, args, baseYcmd, db=None):
-    """
+    """Fill in the per-instrument arguments for the defined actions.
+
+    Updates the action list from ``defineActions`` with the actual
+    arguments for the current instrument (the opened SSH connection
+    is added just before calling; pings don't need one):
+
+    - ``actions[0]`` (``actionPing``) gets ``(iobj,)`` with ``db``
+      and ``debug`` as kwargs.
+
+    Args:
+        actions: Action list as returned by ``defineActions``.
+        iobj: InstrumentHost instance for the current instrument.
+        args: Parsed command line arguments.
+        baseYcmd: Base Yvette command line to run remotely (unused by
+            the ping action, kept for the common calling convention).
+        db: InfluxDB connection to commit results to (may be None).
+            Defaults to None.
+
+    Returns:
+        actions: The same action list, updated in place.
     """
     # Update the functions with proper arguments.
     #   (opened SSH connection is added just before calling)
@@ -102,7 +143,20 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
 
 def main():
-    """
+    """Main loop for the Alfred instrument monitor.
+
+    Uses the standard ligmos worker constructor (``toServeMan``) with
+    ``./config/alfred.conf`` (hostTarget config class) and Alfred's
+    extra arguments. The ``--extraPings`` conf file is parsed the
+    same way (but with no password file and no common block), then
+    the InfluxDB connections are established.
+
+    The semi-infinite loop hands each instrument to the ligmos
+    ``instLooper`` core (which runs the ping action over all
+    instruments, committing results to the databases), then does the
+    extra-pings side job for each section of the extra conf file, and
+    finally sleeps in 0.1 s chunks for the nap interval until SIGTERM
+    is received, after which STDOUT/STDERR are restored.
     """
     # Define the default files we'll use/look for. These are passed to
     #   the worker constructor (toServeMan).
