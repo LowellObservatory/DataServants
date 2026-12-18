@@ -16,8 +16,6 @@ and writes InfluxDB packets under the ``LightPath`` measurement,
 including the derived active cube-port state.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos import utils
 
 

@@ -17,8 +17,6 @@ database; the main loop has no real work of its own - it just keeps
 all the connections alive and lets the listeners do the work.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import copy

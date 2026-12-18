@@ -16,8 +16,6 @@ machine (via Yvette) and buttles (archives) the new data locally
 details; Mandos uses the same configuration for its cleanup work.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import time

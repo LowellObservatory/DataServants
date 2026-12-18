@@ -17,3 +17,5 @@ personality-themed name and a job:
 - ``yvette``: The Data Maid - lives on the target machines; hashing,
   manifests, and system stats on request.
 """
+
+__version__ = "0.5.0"

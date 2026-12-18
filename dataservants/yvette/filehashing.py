@@ -13,8 +13,6 @@
 Actual hashing functions can be found in ``ligmos.utils.hashes``.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import datetime as dt
 from os.path import basename, getsize
 from collections import OrderedDict

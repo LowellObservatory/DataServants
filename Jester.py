@@ -17,8 +17,6 @@ has no real work of its own, since all the actual processing happens
 inside the listener.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import sys
 import time

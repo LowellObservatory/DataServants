@@ -15,8 +15,6 @@ hash) between polls, reads any new content, and deals with daily log
 file rollover.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import os
 import time
 import datetime as dt

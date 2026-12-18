@@ -15,8 +15,6 @@ lower level routines internal to Yvette that actually do the work
 (such as ``ligmos.utils.files`` or ``ligmos.utils.cpumem``).
 """
 
-from __future__ import division, print_function, absolute_import
-
 import json
 import datetime as dt
 

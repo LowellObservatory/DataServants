@@ -15,8 +15,6 @@ manifests in a given data directory, called from her main entry
 point.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos import utils
 from . import filehashing
 

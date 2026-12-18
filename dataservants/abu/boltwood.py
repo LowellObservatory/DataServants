@@ -27,8 +27,6 @@ Example input (two lines of 10 space-separated fields):
     -0.3   0 0 0 00002 044313.67804 2 1 1 3 1
 """
 
-from __future__ import division, print_function, absolute_import
-
 from datetime import datetime as dt
 
 import pytz

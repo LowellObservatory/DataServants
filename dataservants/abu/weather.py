@@ -16,8 +16,6 @@ station CSV) into schema-friendly XML packets for the broker, and
 builds the Weather Underground update request for republishing.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from datetime import datetime as dt
 
 import pytz

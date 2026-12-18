@@ -10,8 +10,6 @@
 
 """Small helper utilities shared by the Abu modules."""
 
-from __future__ import division, print_function, absolute_import
-
 import xml
 
 import xmltodict as xmld

@@ -16,8 +16,6 @@ topics, bare float/string/bool topics, JSON power-meter topics, and
 custom parsers (PurpleAir air-quality and light-path information).
 """
 
-from __future__ import division, print_function, absolute_import
-
 from ligmos.utils import amqListeners as amqL
 
 from .parser_LDT import parserLPI

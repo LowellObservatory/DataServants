@@ -17,8 +17,6 @@ millisecond timestamp, then converts the result into an XML packet for
 the broker.
 """
 
-from __future__ import division, print_function, absolute_import
-
 import json
 import datetime as dt
 import statistics as stats

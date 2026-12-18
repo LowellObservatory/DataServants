@@ -14,8 +14,6 @@ Turns the two-line (header line + value line) AAG Cloud Watcher CSV
 output into an XML packet suitable for the broker.
 """
 
-from __future__ import division, print_function, absolute_import
-
 from datetime import datetime as dt
 
 import pytz
