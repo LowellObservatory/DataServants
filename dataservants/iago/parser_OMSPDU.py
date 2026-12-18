@@ -89,6 +89,10 @@ def parserStageResult(_, msg, db=None, schema=None):
 
         # The initial .split(" ") at the get go orphaned the flags so get them
         omsFlag = cardMessage[2]
+        # axis/flagMsg are set by the flag chain below; None means an
+        #   unknown flag value (no packet is built for that message).
+        axis = None
+        flagMsg = None
         if omsFlag == '00000001':
             axis = "AX"
             flagMsg = "Complete"
@@ -141,17 +145,21 @@ def parserStageResult(_, msg, db=None, schema=None):
             axis = "AA"
             flagMsg = "CommandError"
 
-        tags = {"cardIP": cardIP,
-                "port": cardPort,
-                "type": "motionupdate", "axis": axis}
-        fields = {"flagType": flagMsg}
+        if flagMsg is not None:
+            tags = {"cardIP": cardIP,
+                    "port": cardPort,
+                    "type": "motionupdate", "axis": axis}
+            fields = {"flagType": flagMsg}
 
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
+            packet = utils.packetizer.makeInfluxPacket(meas=meas,
+                                                       ts=None,
+                                                       tags=tags,
+                                                       fields=fields)
 
-        packets += packet
+            packets += packet
+        else:
+            # Unknown flag value; there is nothing sensible to store
+            print("Unknown OMS motion flag: %s" % (omsFlag))
     elif len(vals) != len(axisLabels):
         # Check to see if this is an OMS user I/O query (detent) like "AZ; BX;"
         #   It'll just be two bytes if so
