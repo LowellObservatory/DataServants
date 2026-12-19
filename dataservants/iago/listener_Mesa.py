@@ -44,8 +44,11 @@ def MesaConsumer(dbconn=None):
     #   work (see buildConsumer for the special-parser contract)
     tkXMLSpecial = {'lig.aqi.purpleair.mesa.outside': parserPurpleAir}
 
-    # Topics that are just JSON
-    tJSON = ['/topic/lorax/pj1m/domecontroller/status']
+    # Topics that are just JSON: a dict of topic to the extra tags to
+    #   apply to the parsed fields (the consumer only handles a dict,
+    #   not a list of topics)
+    tJSON = {'/topic/lorax/pj1m/domecontroller/status':
+             {"name": "lorax", "devicetype": "domecontroller"}}
 
     return buildConsumer(dbconn=dbconn, tXML=tXML,
                          tkXMLSpecial=tkXMLSpecial, tJSON=tJSON)
