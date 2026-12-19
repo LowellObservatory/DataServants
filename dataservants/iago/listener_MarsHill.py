@@ -16,16 +16,15 @@ Clark and Timo weather-station XML topics and the PurpleAir
 air-quality topic, which uses the custom parser.
 """
 
-from ligmos.utils import amqListeners as amqL
-
+from .consumerbuilder import buildConsumer
 from .parser_purpleair import parserPurpleAir
 
 
 def MHConsumer(dbconn=None):
     """Build and return the Mars Hill site broker consumer.
 
-    Assembles the topic routing tables and passes them to a
-    ``LIGBaseConsumer``. The ``lig.weather.clark.*`` and
+    Assembles the topic routing tables and passes them to
+    ``buildConsumer``. The ``lig.weather.clark.*`` and
     ``lig.weather.timo.*`` topics are XML-schema topics;
     ``lig.aqi.purpleair.marshill`` goes to ``parserPurpleAir``.
 
@@ -46,33 +45,9 @@ def MHConsumer(dbconn=None):
             'lig.weather.timo.aagcloudwatcher',
             'lig.weather.timo.virtualweatherstation']
 
-    # Topics that can be parsed directly via XML schema, but require more work
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # Topics that can be parsed directly via XML schema, but require more
+    #   work (see buildConsumer for the special-parser contract)
     tkXMLSpecial = {'lig.aqi.purpleair.marshill': parserPurpleAir}
 
-    # Topics that are just bare floats
-    tFloat = None
-
-    # Topics that are just words/strings
-    tStr = None
-
-    # Topics that are just bools
-    tBool = None
-
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
-    tSpecial = None
-
-    # Create our subclassed consumer with the above routes
-    consumer = amqL.LIGBaseConsumer(dbconn=dbconn,
-                                    tSpecial=tSpecial,
-                                    tkXMLSpecial=tkXMLSpecial,
-                                    tXML=tXML, tFloat=tFloat,
-                                    tStr=tStr, tBool=tBool)
-
-    return consumer
+    return buildConsumer(dbconn=dbconn, tXML=tXML,
+                         tkXMLSpecial=tkXMLSpecial)

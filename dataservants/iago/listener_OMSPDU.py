@@ -15,16 +15,15 @@ table sends the OMS PDU broker topics to the appropriate handlers: the
 ``joeStage`` XML topic and the custom PDU/stage-result parsers.
 """
 
-from ligmos.utils import amqListeners as amqL
-
+from .consumerbuilder import buildConsumer
 from .parser_OMSPDU import parserPDU, parserStageResult
 
 
 def OMSPDUConsumer(dbconn=None):
     """Build and return the OMS PDU broker consumer.
 
-    Assembles the topic routing tables and passes them to a
-    ``LIGBaseConsumer``. ``joeStage`` is an XML-schema topic;
+    Assembles the topic routing tables and passes them to
+    ``buildConsumer``. ``joeStage`` is an XML-schema topic;
     ``joePduResult`` goes to ``parserPDU`` and ``joeStageResult`` goes
     to ``parserStageResult``.
 
@@ -39,25 +38,10 @@ def OMSPDUConsumer(dbconn=None):
     # Topics that can be parsed directly via XML schema
     tXML = ['joeStage']
 
-    # Topics that are just bare floats
-    tFloat = None
-
-    # Topics that are just words/strings
-    tStr = None
-
-    # Topics that are just bools
-    tBool = None
-
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # A *dict* of special topics and their custom parser/consumer
+    #   (see buildConsumer for the special-parser contract)
     tSpecial = {"joePduResult": parserPDU,
                 "joeStageResult": parserStageResult}
 
-    # Create our subclassed consumer with the above routes
-    consumer = amqL.LIGBaseConsumer(dbconn=dbconn, tSpecial=tSpecial,
-                                    tXML=tXML, tFloat=tFloat,
-                                    tStr=tStr, tBool=tBool)
-
-    return consumer
+    return buildConsumer(dbconn=dbconn, tSpecial=tSpecial,
+                         tXML=tXML)

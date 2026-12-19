@@ -16,16 +16,15 @@ table sends LOIS broker topics to the appropriate handlers: the
 all go to the shared LOIS log parser.
 """
 
-from ligmos.utils import amqListeners as amqL
-
+from .consumerbuilder import buildConsumer
 from .parser_LOIS import parserLOlogs
 
 
 def LOISConsumer(dbconn=None):
     """Build and return the LOIS site broker consumer.
 
-    Assembles the topic routing tables and passes them to a
-    ``LIGBaseConsumer``. LOUI log topics for the Deveny, GDR, gwaves3,
+    Assembles the topic routing tables and passes them to
+    ``buildConsumer``. LOUI log topics for the Deveny, GDR, gwaves3,
     LEMI, NIHTS, RC1, RC2, and WFS instruments are all routed to
     ``parserLOlogs``.
 
@@ -44,19 +43,8 @@ def LOISConsumer(dbconn=None):
             'RC1.loisTelemetry',
             'RC2.loisTelemetry']
 
-    # Topics that are just bare floats
-    tFloat = None
-
-    # Topics that are just words/strings
-    tStr = None
-
-    # Topics that are just bools
-    tBool = None
-
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # A *dict* of special topics and their custom parser/consumer
+    #   (see buildConsumer for the special-parser contract)
     tSpecial = {"LOUI.deveny.loisLog": parserLOlogs,
                 "LOUI.GDR.loisLog": parserLOlogs,
                 "LOUI.gwaves3.loisLog": parserLOlogs,
@@ -66,9 +54,5 @@ def LOISConsumer(dbconn=None):
                 "LOUI.RC2.loisLog": parserLOlogs,
                 "LOUI.WFS.loisLog": parserLOlogs}
 
-    # Create our subclassed consumer with the above routes
-    consumer = amqL.LIGBaseConsumer(dbconn=dbconn, tSpecial=tSpecial,
-                                    tXML=tXML, tFloat=tFloat,
-                                    tStr=tStr, tBool=tBool)
-
-    return consumer
+    return buildConsumer(dbconn=dbconn, tSpecial=tSpecial,
+                         tXML=tXML)
