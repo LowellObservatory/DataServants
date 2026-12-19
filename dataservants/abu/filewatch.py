@@ -151,7 +151,7 @@ def whichLogDate(basen):
     utctomorrow = utctoday + dt.timedelta(days=1)
 
     # See if *tomorrow* exists, and if so use it
-    exists = os.path.isfile(basen + utctomorrow)
+    exists = os.path.isfile(basen + utctomorrow.strftime("%Y%m%d"))
     if exists is True:
         wfile = basen + utctomorrow.strftime("%Y%m%d")
     else:

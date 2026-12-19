@@ -193,13 +193,12 @@ def parseMeteobridge(msg,
         pdict = pdict['logger']
 
         # Now loop over each individual measurement in the orig. crap packet
+        allXMLs = {}
         if stationType.lower() == "davisvantagepro2":
             valueMap = {"THB": "BaseStation",
                         "TH": "OutdoorStation",
                         "RAIN": "RainGauge",
                         "WIND": "WindGauge"}
-
-            allXMLs = {}
             for meas, gauge in valueMap.items():
                 valdict = {}
                 # Store each section as its own XML packet because each one
