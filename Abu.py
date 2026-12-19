@@ -74,7 +74,7 @@ def main():
     conf = './config/abu.conf'
     passes = './config/passwords.conf'
     logfile = '/tmp/abu.log'
-    desc = "Abu: The Kleptomaniac Scraper"
+    desc = "Abu: The Kleptomaniac Monkey"
     eargs = parseargs.extraArguments
     conftype = classes.sneakyTarget
 
@@ -121,12 +121,13 @@ def main():
             sObj = config[sect]
             connObj = amqs[sObj.broker][0]
             wxml = ''
+            # The timekeeping on these weather servers I'm pulling from
+            #   is absolutely awful, so just use my server time since it
+            #   won't be minutes off. The parsers and pushers below need
+            #   it regardless of the resourcemethod.
+            now = dt.now().astimezone(pytz.UTC)
             if sObj.resourcemethod.lower() in ['http', 'https']:
                 try:
-                    # The timekeeping on these weather servers I'm pulling
-                    #   from is absolutely awful, so just use my server time
-                    #   since it won't be minutes off
-                    now = dt.now().astimezone(pytz.UTC)
                     wxml = webgetter(sObj.resourcelocation,
                                      user=sObj.user,
                                      pw=sObj.password)
