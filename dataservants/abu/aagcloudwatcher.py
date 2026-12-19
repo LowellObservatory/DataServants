@@ -14,10 +14,9 @@ Turns the two-line (header line + value line) AAG Cloud Watcher CSV
 output into an XML packet suitable for the broker.
 """
 
-from datetime import datetime as dt
-
-import pytz
 import xmltodict as xmld
+
+from . import helpers
 
 
 def aagcloudwatcher(msg,
@@ -28,8 +27,8 @@ def aagcloudwatcher(msg,
     The file must contain exactly two comma-separated lines (a header
     and a value line) with 20 fields after the date and time are
     popped off. The date/time are localized to the writer's timezone
-    (the sensor runs on Windows in local time, so
-    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    (the sensor runs on Windows in local time, so ``pytz.localize()``
+    is used rather than assigning ``tzinfo``).
     Empty values are dropped, ``RainHeatingPercentage`` has its percent
     sign stripped, and non-numeric values are kept as strings.
 
@@ -45,9 +44,6 @@ def aagcloudwatcher(msg,
         not have the expected shape (wrong line count or wrong number
         of fields).
     """
-    # File date/time timezone object that we'll need for later
-    thisTZ = pytz.timezone(timezone)
-
     # Since we read it in as lines() split it into two lines so we can grab
     #   the header lines first
     twolines = msg.strip().split("\n")
@@ -69,19 +65,9 @@ def aagcloudwatcher(msg,
         datatime = allfields.pop(0)
         headers = headers[2:]
 
-        dtstr = "%sT%s" % (datadate, datatime)
-        dtobj = dt.strptime(dtstr, "%Y-%m-%dT%H:%M:%S")
-
-        # You *need* to do this in this exact way; datetime.replate(tzinfo)
-        #   will give weird results like a timezone offset of -07:28 !
-        # thisTZ needs to be the timezone of the machine where the data file
-        #   was written, and since it's Windows it's likely to be local time.
-        dtobj_aware = thisTZ.localize(dtobj)
-        # dtobj_utc = dtobj_aware.astimezone(pytz.UTC)
-
-        # Start to assemble the output dictionary.
-        fields = {"timestampdt": dtobj_aware,
-                  "influx_ts_s": round(dtobj_aware.timestamp())}
+        # Localize the row's timestamp in the writer's timezone and
+        #   start to assemble the output dictionary.
+        fields = helpers.csvTimestampFields(datadate, datatime, timezone)
 
         for i, col in enumerate(headers):
             # Stupid, but it works and is readable.
