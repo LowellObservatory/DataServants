@@ -13,9 +13,10 @@
 Yvette is designed to live locally on each target machine and
 is remotely called upon for work by the tasks in
 :mod:`dataservants.wadsworth` and :mod:`dataservants.mandos`.
-The remote actions are defined in ``ligmos.utils``, but the
-actual formatting for the remote actions is defined in
-:mod:`dataservants.yvette.remote`.
+The remote action functions are defined in
+:mod:`dataservants.yvette.remote`; the lower-level routines they
+drive (the SSH handler, the file and CPU/memory helpers) live in
+``ligmos.utils`` and run on the target machine.
 """
 
 import sys
@@ -72,9 +73,11 @@ def beginTidying(noprint=False):
 
     This will parse the arguments specified in
     :mod:`dataservants.yvette.parseargs` and then act accordingly,
-    calling the various functions defined in ``ligmos.utils.files``,
-    ``ligmos.utils.hashes``, or ``ligmos.utils.cpumem``. If this
-    code is called remotely via :mod:`dataservants.wadsworth` or
+    calling the various functions defined in ``ligmos.utils.files``
+    and ``ligmos.utils.cpumem``, with the hashing helpers in
+    ``ligmos.utils.hashes`` reached via :mod:`dataservants.yvette.tasks`
+    and :mod:`dataservants.yvette.filehashing`. If this code is
+    called remotely via :mod:`dataservants.wadsworth` or
     :mod:`dataservants.mandos` then the interactions are defined
     in :mod:`dataservants.yvette.remote`.
 

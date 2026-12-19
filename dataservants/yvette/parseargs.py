@@ -33,9 +33,11 @@ def setup_arguments(prog=None):
 
     Returns:
         (parser, args): The built ArgumentParser and the parsed
-        arguments. The actionable options (``-c``/``--clean``,
-        ``-p``/``--pack``, ``-v``/``--verify``, ``--MegaMaid``) are
-        mutually exclusive: only one acts per call to Yvette.
+        arguments. The actionable options ``-c``/``--clean``,
+        ``-p``/``--pack``, and ``-v``/``--verify`` are mutually
+        exclusive: only one acts per call to Yvette. The hidden
+        ``--MegaMaid`` option is in a separate group and may be
+        combined with one of them.
     """
     fclass = argp.ArgumentDefaultsHelpFormatter
 

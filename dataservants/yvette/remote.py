@@ -207,7 +207,10 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
             Defaults to False.
 
     Returns:
-        packets: List of InfluxDB-style packets made from the answer.
+        packets: List of the per-PID packets made from the answer.
+        The status heartbeat packet is committed to the database but
+        is not included in the returned list (the packet list is
+        reset before the per-PID packets are appended).
     """
     # A place to store any/all packets that are made here, to be returned
     packets = []
@@ -377,7 +380,7 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
         measurement name, timestamp, tag(s), and the actual values.
         The packet's main key is ``FreeSpace`` and the values are in
         GiB (2**30 bytes == 1 GiB) to prevent 32-bit integer overflows
-        that were occuring when doing math with the original values
+        that were occurring when doing math with the original values
         reported by ``os.statvfs`` in bytes.
 
         .. code-block:: python
@@ -464,8 +467,10 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
         packet: InfluxDB-style packet (list of dicts) containing the
         measurement name, timestamp, tag(s), and the actual values.
         The packet's main key is ``MachineStats`` and the values are
-        in percent (0-1) for the CPU stats and in GiB for the memory
-        stats.
+        in percent (0-100) for the CPU stats, load averages for the
+        ``sys1MinLoad``/``sys5MinLoad``/``sys15MinLoad`` fields, in
+        GiB for the memory sizes, and as a fraction (0-1) for
+        ``memPercent``.
 
         .. code-block:: python
 

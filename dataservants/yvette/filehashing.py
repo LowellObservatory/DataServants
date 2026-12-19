@@ -79,7 +79,7 @@ def MegaMaid(loc, dirmask="[0-9]{8}.*", filetype="*.fits",
 
 
 def getListFilesSizes(mdir, filetype="*.fits", debug=False):
-    """Get a list of directories and the size of each file matching filetype.
+    """Get a list of files and the size of each file matching filetype.
 
     Args:
         mdir: Directory to look for files.
@@ -121,7 +121,7 @@ def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
         flist: List of files to check.
         htype: Hashing function type. Defaults to 'xx64'.
         bsize: Hashing function bite size in bytes.
-            Defaults to 2**25 (33554432 bytes, a.k.a. 4 MiB).
+            Defaults to 2**25 (33554432 bytes, a.k.a. 32 MiB).
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
     """
@@ -155,7 +155,7 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
             Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
-            or 33554432 bytes (a.k.a. 4 MiB).
+            or 33554432 bytes (a.k.a. 32 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.
         forcerecheck: Bool to trigger calculation of all the hashes
             again. Defaults to False.  If true, the existing hash file
@@ -167,8 +167,10 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
             Defaults to False.
 
     Returns:
-        existingHashes: Dictionary of hashed files, old and new, keyed
-        to their full path.
+        returnDict: Dictionary of hashed files (old and new), keyed to
+        the full path of each file when ``fullpath`` is True (the
+        default) or to the basename when it is False. None is
+        returned if no files match ``filetype``.
 
         .. code-block:: python
 
@@ -272,7 +274,7 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
             Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
-            or 33554432 bytes (a.k.a. 4 MiB).
+            or 33554432 bytes (a.k.a. 32 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.

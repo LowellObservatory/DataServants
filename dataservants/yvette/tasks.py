@@ -45,7 +45,7 @@ def packActions(args, hfname, debug=False):
             Defaults to False.
 
     Returns:
-        hfcheck: A string containing the full path to the created hash
+        hfname: A string containing the full path to the created hash
         file. If the hash file could not be created (no files to hash,
         or a failed write), it returns the string "PROBLEM" or None
         indicating a problem has occurred.
