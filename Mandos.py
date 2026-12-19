@@ -220,7 +220,7 @@ def main():
     #   console and return STDOUT and STDERR to their system defaults
     sys.stdout = sys.__stdout__
     sys.stderr = sys.__stderr__
-    print("Archive loop completed; STDOUT and STDERR reset.")
+    print("Cleanup loop completed; STDOUT and STDERR reset.")
 
 
 if __name__ == "__main__":
