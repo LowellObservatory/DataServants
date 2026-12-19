@@ -16,7 +16,7 @@ and writes InfluxDB packets under the ``LightPath`` measurement,
 including the derived active cube-port state.
 """
 
-from ligmos import utils
+from dataservants.dbcommit import buildAndCommit
 
 
 def parserLPI(_, msg, db=None):
@@ -135,14 +135,4 @@ def parserLPI(_, msg, db=None):
                 tags = {"Coordinates": "CubeMirrors"}
 
         # Note: passing ts=None lets python Influx do the timestamp for you.
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
-
-        # print(packet)
-
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        buildAndCommit(meas, tags, fields, db)

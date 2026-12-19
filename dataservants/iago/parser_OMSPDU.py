@@ -18,6 +18,8 @@ packets tagged per card IP, port, type, and axis.
 
 from ligmos import utils
 
+from dataservants.dbcommit import commitPacket
+
 
 # schema is kept for compatibility with the consumer call signature
 #   (see the tSpecial contract note in listener_OMSPDU).
@@ -271,11 +273,7 @@ def parserStageResult(_, msg, db=None, schema=None):
         # print(msg.strip())
         print(packets)
 
-    if packets:
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packets, table=db.tablename, close=True)
+    commitPacket(packets, db)
 
 
 # schema is kept for compatibility with the consumer call signature
@@ -340,7 +338,4 @@ def parserPDU(_, msg, db=None, schema=None):
                                                    tags=tag,
                                                    fields=fields)
 
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        commitPacket(packet, db)

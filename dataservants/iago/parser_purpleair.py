@@ -18,6 +18,8 @@ bucket so nothing is lost.
 
 from ligmos.utils.packetizer import makeInfluxPacket
 
+from dataservants.dbcommit import commitPacket
+
 
 def keymap(devType="PurpleAir_PA-II"):
     """Map PurpleAir sensor JSON fields to frontend-friendly metrics.
@@ -190,8 +192,4 @@ def purpleDBprep(ts, timeprec, allSets, db=None):
                                tags=tags, ts=ts)
         print(pkt)
 
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(pkt, timeprec=timeprec,
-                            table=db.tablename, close=True)
+        commitPacket(pkt, db, timeprec=timeprec)
