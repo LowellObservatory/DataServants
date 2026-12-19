@@ -69,7 +69,6 @@ target/
 remote.password
 *.conf
 ActiveMQProducer.py
-TopicSnooper.py
 
 # Ignore rando code dirs
 .vscode
