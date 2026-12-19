@@ -48,7 +48,7 @@ def packActions(args, hfname, debug=False):
         hfcheck: A string containing the full path to the created hash
         file. If the hash file could not be created (no files to hash,
         or a failed write), it returns the string "PROBLEM" or None
-        indicating a problem has occured.
+        indicating a problem has occurred.
     """
     # Create a manifest dict
     hash1 = filehashing.makeManifest(args.dir, filetype=args.filetype,
@@ -84,7 +84,7 @@ def verificationActions(args, hfname, debug=False):
             Defaults to False.
 
     Returns:
-        broken: A list of 4 elements:
+        broken: A 4-element tuple:
             0) Number of files matching args.filetype found in directory
             1) List of files missing in the directory, but are in the
                hash file

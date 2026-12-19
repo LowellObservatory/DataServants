@@ -10,10 +10,12 @@
 
 """Yvette: The Data Maid
 
-Yvette is designed to live locally on each target machine and remotely called
-upon for work by a task using :mod:`dataservants.wadsworth`.  The remote
-actions are defined in ``ligmos.utils``, but the actual formatting for
-the remote actions are defined in :mod:`dataservants.yvette.remote`.
+Yvette is designed to live locally on each target machine and
+is remotely called upon for work by the tasks in
+:mod:`dataservants.wadsworth` and :mod:`dataservants.mandos`.
+The remote actions are defined in ``ligmos.utils``, but the
+actual formatting for the remote actions is defined in
+:mod:`dataservants.yvette.remote`.
 """
 
 import sys
@@ -69,13 +71,12 @@ def beginTidying(noprint=False):
     """Main entry point for Yvette, which also handles arguments.
 
     This will parse the arguments specified in
-    :mod:`dataservants.yvette.parseargs` and then act
-    accordingly, calling the various functions defined in
-    ``ligmos.utils.files`` or ``ligmos.utils.hashes``.
-
-    If this code is called remotely via :mod:`dataservants.wadsworth`
-    or :mod:`dataservants.alfred` then the interactions are defined in
-    :mod:`dataservants.yvette.remote`.
+    :mod:`dataservants.yvette.parseargs` and then act accordingly,
+    calling the various functions defined in ``ligmos.utils.files``,
+    ``ligmos.utils.hashes``, or ``ligmos.utils.cpumem``. If this
+    code is called remotely via :mod:`dataservants.wadsworth` or
+    :mod:`dataservants.mandos` then the interactions are defined
+    in :mod:`dataservants.yvette.remote`.
 
     Args:
         noprint: Whether to print return value to STDOUT.

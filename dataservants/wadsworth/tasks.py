@@ -33,7 +33,7 @@ def buttleData(eSSH, baseYcmd, args, iobj):
         baseYcmd: Base Yvette command line to run remotely.
         args: Parsed command line arguments (e.g. ``debug``,
             ``rangeNew``, ``rangeOld``, ``oldest``).
-        iobj: InstrumentHost instance for the target (host, user,
+        iobj: Instrument configuration object for the target (host, user,
             srcdir, destdir).
     """
     # Rename to control line length

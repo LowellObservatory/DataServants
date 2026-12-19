@@ -144,7 +144,7 @@ def commandYvetteSimple(eSSH, baseYcmd, args, iobj, cmd, debug=False):
         baseYcmd: Base Yvette command line to prefix the command with.
         args: Parsed command line arguments (``rangeNew``,
             ``rangeOld``, ``oldest``).
-        iobj: InstrumentHost instance for the target (srcdir, dirmask,
+        iobj: Instrument configuration object for the target (srcdir, dirmask,
             filemask).
         cmd: Short command name: 'findnew', 'findold', or 'verify'.
         debug: Bool to trigger additional debugging outputs.
@@ -198,7 +198,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
         eSSH: SSH connection object for the instrument host (with a
             ``sendCommand`` method).
         baseYcmd: Base Yvette command line to prefix the command with.
-        iobj: InstrumentHost instance for the target (host, tablename).
+        iobj: Instrument configuration object for the target (host, tablename).
         procName: Name of the process to look for. Defaults to 'lois'.
         db: InfluxDB connection with a ``singleCommit`` method; packets
             are only committed when this is not None.
@@ -363,7 +363,7 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
             target. Should include any necessary EXPORT statements
             before calling python to take care of any environment
             problems.
-        iobj: InstrumentHost instance containing the instrument machine
+        iobj: Instrument configuration object containing the instrument machine
             target information (host, srcdir, tablename), populated via
             the instrument config parser in the ligmos package.
         db: InfluxDB connection with a ``singleCommit`` method. The
@@ -447,7 +447,7 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     Args:
         eSSH: SSH connection object for the instrument host (with a
             ``sendCommand`` method).
-        iobj: InstrumentHost instance containing the instrument machine
+        iobj: Instrument configuration object containing the instrument machine
             target information (host, tablename), populated via the
             instrument config parser in the ligmos package.
         baseYcmd: String describing how to properly start Yvette on the

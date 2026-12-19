@@ -51,15 +51,18 @@ def main():
     a silent subscriber.
 
     In each loop iteration, every config section is processed: the
-    resource is fetched (http/https via ``webgetter`` using the
-    server's own UTC time, or a local file read only when its hash
-    has changed since the last pass), parsed according to its
+    resource is fetched (http/https via ``webgetter``, or a local
+    file read only when its hash has changed since the last pass),
+    parsed according to its
     ``devicetype`` (Columbia Orion, iSense power monitor,
     Meteobridge/Davis Vantage Pro2, Boltwood Clarity II, AAG
     CloudWatcher, virtual weather station CSV, or PurpleAir PA-II),
     optionally pushed online (e.g. a Weather Underground
     republish via ``prepWU``) when configured, and finally published
-    to the section's broker topic. Dict results (the Meteobridge
+    to the section's broker topic. Parsers and online pushers that
+    need a timestamp are given Abu's own UTC clock, since the
+    weather servers' timekeeping is unreliable. Dict results (the
+    Meteobridge
     per-gauge packets) are published with each key appended to the
     base publication topic so Iago can pick them up separately.
     The loop then naps in small sleep chunks so SIGTERM is answered

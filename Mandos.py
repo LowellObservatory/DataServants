@@ -88,7 +88,7 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
     Args:
         actions: Action list as returned by ``defineActions``.
-        iobj: InstrumentHost instance for the current instrument.
+        iobj: Instrument configuration object for the current instrument.
         args: Parsed command line arguments.
         baseYcmd: Base Yvette command line to run remotely.
         db: InfluxDB connection to commit results to (may be None).
@@ -212,7 +212,7 @@ def main():
                 if runner.halt is True:
                     break
 
-    # The above loop is exited when someone sends wadsworth.py SIGTERM
+    # The above loop is exited when someone sends Mandos.py SIGTERM
     print("PID %d is now out of here!" % (pid))
 
     # The PID file will have already been either deleted/overwritten by

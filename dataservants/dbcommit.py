@@ -12,7 +12,7 @@ Every parser and action in the package ends the same way: build a
 packet with ``ligmos.utils.packetizer.makeInfluxPacket`` and, when a
 database handle was passed, commit it with
 ``db.singleCommit(packet, table=..., close=True)``. That tail was
-copy-pasted across nine call sites in three subpackages; this module
+copy-pasted across ten call sites in three subpackages; this module
 owns it so the commit semantics live in one place.
 """
 

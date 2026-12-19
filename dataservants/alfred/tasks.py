@@ -29,19 +29,21 @@ def actionPing(iobj, db=None, debug=False):
     Pings a remote machine, recording its average response time if
     that time is within the number of seconds indicated by timeout.
 
-    The main function called on the remote side is the ``ping``
-    helper in the ligmos package (``ligmos.utils.pingaling``).
+    The ping helper in the ligmos package
+    (``ligmos.utils.pingaling``) does the actual pinging.
 
     Args:
-        iobj: InstrumentHost instance containing the instrument
-            machine target information (host, port, tablename),
-            populated by the instrument config parser in the ligmos
+        iobj: Instrument configuration object containing the
+            instrument machine target information (host, port,
+            tablename), populated by the config parser in the ligmos
             package.
         db: Database connection with a ``singleCommit`` method; the
             packet is only committed when this is not None.
             Defaults to None.
-        debug: Bool to trigger additional debugging outputs.
-            Defaults to False.
+        debug: Bool to trigger additional debugging outputs; part of
+            the action API convention (the driver calls this with
+            ``debug=``). Currently unused - debug output is hardcoded
+            off. Defaults to False.
 
     Returns:
         packet: InfluxDB-style packet (list of dicts) containing the
