@@ -16,8 +16,7 @@ topics, bare float/string/bool topics, JSON power-meter topics, and
 custom parsers (PurpleAir air-quality and light-path information).
 """
 
-from ligmos.utils import amqListeners as amqL
-
+from .consumerbuilder import buildConsumer
 from .parser_LDT import parserLPI
 from .parser_purpleair import parserPurpleAir
 
@@ -26,8 +25,8 @@ def LDTConsumer(dbconn=None):
     """Build and return the LDT site broker consumer.
 
     Assembles the topic routing tables (XML, float, string, bool, JSON,
-    and special/custom parser routes) and passes them to a
-    ``LIGBaseConsumer``.
+    and special/custom parser routes) and passes them to
+    ``buildConsumer``.
 
     Args:
         dbconn: Database connection object handed to the consumer for
@@ -45,11 +44,8 @@ def LDTConsumer(dbconn=None):
             'lig.sitepower.isense',
             'lig.joe.spy']
 
-    # Topics that can be parsed directly via XML schema, but require more work
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # Topics that can be parsed directly via XML schema, but require more
+    #   work (see buildConsumer for the special-parser contract)
     tkXMLSpecial = {'lig.aqi.purpleair.ldt.outside': parserPurpleAir,
                     'lig.aqi.purpleair.ldt.dsscabinet': parserPurpleAir,
                     'lig.aqi.purpleair.ldt.controlroom': parserPurpleAir}
@@ -70,10 +66,8 @@ def LDTConsumer(dbconn=None):
              'lig.nihts.pdu.outlets.4', 'lig.nihts.pdu.outlets.5',
              'lig.nihts.pdu.outlets.6', 'lig.nihts.pdu.outlets.7']
 
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # A *dict* of special topics and their custom parser/consumer
+    #   (see buildConsumer for the special-parser contract)
     tSpecial = {"lightPathInformation": parserLPI}
 
     # A dict organized by topic name and containing extra tags to apply
@@ -95,12 +89,7 @@ def LDTConsumer(dbconn=None):
               "channel": "IB"}
               }
 
-    # Create our subclassed consumer with the above routes
-    consumer = amqL.LIGBaseConsumer(dbconn=dbconn,
-                                    tSpecial=tSpecial,
-                                    tkXMLSpecial=tkXMLSpecial,
-                                    tXML=tXML, tFloat=tFloat,
-                                    tStr=tStr, tBool=tBool,
-                                    tJSON=tJSON)
-
-    return consumer
+    return buildConsumer(dbconn=dbconn, tSpecial=tSpecial,
+                         tkXMLSpecial=tkXMLSpecial,
+                         tXML=tXML, tJSON=tJSON, tFloat=tFloat,
+                         tStr=tStr, tBool=tBool)

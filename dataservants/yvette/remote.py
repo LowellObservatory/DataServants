@@ -20,6 +20,8 @@ import datetime as dt
 
 from ligmos import utils
 
+from dataservants.dbcommit import commitPacket
+
 
 def rStringVerify(baseYcmd, ldir, filetype):
     """Build the Yvette command string to verify hashes in a directory.
@@ -282,10 +284,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
                                                    tags=ptags,
                                                    fields=spa)
         # Store the packet
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+        commitPacket(packet, db, iobj.tablename)
 
         packets.append(packet)
 
@@ -341,11 +340,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
                                                                tags=ptags,
                                                                fields=gf)
                     # Store the packet
-                    if db is not None:
-                        # Actually commit the packet. singleCommit opens it,
-                        #   writes the packet, and then optionally closes it.
-                        db.singleCommit(packet, table=iobj.tablename,
-                                        close=True)
+                    commitPacket(packet, db, iobj.tablename)
 
                     # THIS COULD FAIL AND BE WEIRD IF writeToDB ISN'T FIXED
                     packets.append(packet)
@@ -438,11 +433,7 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
 
     if superdebug is True:
         print(packet)
-    if packet != []:
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+    commitPacket(packet, db, iobj.tablename)
     return packet
 
 
@@ -530,21 +521,21 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
 
     gf = {}
     if fsa != {}:
-        for each in dbmapCPU:
+        for each, cpukey in dbmapCPU.items():
             try:
-                gf.update({each: fsa['MachineCPU'][dbmapCPU[each]]})
+                gf.update({each: fsa['MachineCPU'][cpukey]})
             except KeyError:
                 pass
 
-        for oach in dbmapLoad:
+        for oach, loadkey in dbmapLoad.items():
             try:
-                gf.update({oach: fsa['MachineLoads'][dbmapLoad[oach]]})
+                gf.update({oach: fsa['MachineLoads'][loadkey]})
             except KeyError:
                 pass
 
-        for pach in dbmapMem:
+        for pach, memkey in dbmapMem.items():
             try:
-                gf.update({pach: fsa['MachineMem'][dbmapMem[pach]]})
+                gf.update({pach: fsa['MachineMem'][memkey]})
             except KeyError:
                 pass
 
@@ -559,11 +550,7 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     if superdebug is True:
         print(gf)
         print(packet)
-    if packet != []:
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+    commitPacket(packet, db, iobj.tablename)
     return packet
 
 

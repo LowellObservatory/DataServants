@@ -14,6 +14,8 @@ Provides the Wadsworth-specific additions to the shared argument
 parser used by the driver scripts.
 """
 
+from dataservants.archiveargs import addArchiveWindowArgs
+
 
 def extraArguments(parser):
     """ADDITIONAL command line arguments that Wadsworth will use.
@@ -35,24 +37,9 @@ def extraArguments(parser):
         parser: The parser with the Wadsworth options added.
     """
 
-    nhstr = 'Maximum age (days) of directory to still be actively archived'
-    parser.add_argument('--rangeNew', type=int,
-                        help=nhstr,
-                        default=7, nargs="?")
-
-    ohstr = 'Maximum age (days) of a directory before it will be cleared'
-    parser.add_argument('--rangeOld', type=int,
-                        help=ohstr,
-                        default=21, nargs="?")
-
-    parser.add_argument('--oldest', type=int,
-                        help='Age (days) beyond which to ignore directories',
-                        default=180, nargs="?")
-
-    parser.add_argument('--hashtype', type=str,
-                        choices=['xx64', 'md5', 'sha1', 'sha256', 'sha512',
-                                 'sha3_256', 'sha3_512'],
-                        help='Type of hash to use for file integrity checks',
-                        default="xx64")
-
-    return parser
+    # Wadsworth's archive-window policy (shared flag definitions live in
+    #   dataservants.archiveargs; the other sites pass their own defaults).
+    return addArchiveWindowArgs(parser,
+                                range_new=7,
+                                range_old=21,
+                                oldest=180)

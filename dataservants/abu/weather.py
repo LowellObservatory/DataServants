@@ -21,7 +21,7 @@ from datetime import datetime as dt
 import pytz
 import xmltodict as xmld
 
-from .helpers import xmlParserCatcher
+from .helpers import csvTimestampFields, xmlParserCatcher
 
 
 def prepWU(config, vals, tstamp):
@@ -84,9 +84,9 @@ def prepWU(config, vals, tstamp):
                "baromin": "mtAdjBaromPress"}
 
     toJSON = {}
-    for key in allkeys:
+    for key, vkey in allkeys.items():
         try:
-            toJSON.update({key: float(vals[allkeys[key]])})
+            toJSON.update({key: float(vals[vkey])})
         except KeyError:
             print("FAILED TO FIND KEY %s" % (key))
 
@@ -155,8 +155,7 @@ def parseColumbia(msg, returnDict=False):
         # We return valdict here because the station name is unimportant
         #   for what this will be used for (e.g. republishing online)
         return npacket, valdict
-    else:
-        return npacket
+    return npacket
 
 
 def parseMeteobridge(msg,
@@ -201,12 +200,12 @@ def parseMeteobridge(msg,
                         "WIND": "WindGauge"}
 
             allXMLs = {}
-            for meas in valueMap:
+            for meas, gauge in valueMap.items():
                 valdict = {}
                 # Store each section as its own XML packet because each one
                 #   has its own timestamp, so this lets us store them in the
                 #   database with the right timestamps each time
-                baseKey = "%s_%s" % (stationName, valueMap[meas])
+                baseKey = "%s_%s" % (stationName, gauge)
                 print("baseKey:", baseKey)
                 try:
                     vals = pdict[meas]
@@ -244,7 +243,7 @@ def parseMeteobridge(msg,
                 # print(valdict)
                 npacket = xmld.unparse(valdict, pretty=True)
                 # print(npacket)
-                allXMLs.update({valueMap[meas].lower(): npacket})
+                allXMLs.update({gauge.lower(): npacket})
     else:
         allXMLs = {}
 
@@ -259,7 +258,7 @@ def parseVirtualWeatherStation(msg,
     The CSV must have exactly 41 comma-separated fields. The date and
     time are fields 1-6 (zero indexed) and are localized to the
     writer's timezone (the station runs on Windows in local time, so
-    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    ``pytz.localize()`` is used rather than assigning ``tzinfo``).
     Only the fields most likely to be cared about are stored, per the
     fixed ``storageMap`` index-to-name mapping.
 
@@ -276,9 +275,6 @@ def parseVirtualWeatherStation(msg,
     """
     # Default return value
     npacket = None
-
-    # File date/time timezone object that we'll need for later
-    thisTZ = pytz.timezone(timezone)
 
     # We don't need/want absolutely everything in here, this is just the
     #   things that are most likely to be cared about/useful.  These are
@@ -308,25 +304,15 @@ def parseVirtualWeatherStation(msg,
         datadate = "%s-%s-%s" % (allfields[1], allfields[2], allfields[3])
         datatime = "%s:%s:%s" % (allfields[4], allfields[5], allfields[6])
 
-        dtstr = "%sT%s" % (datadate, datatime)
-        dtobj = dt.strptime(dtstr, "%Y-%m-%dT%H:%M:%S")
+        # Localize the row's timestamp in the writer's timezone and
+        #   start to assemble the output dictionary.
+        fields = csvTimestampFields(datadate, datatime, timezone)
 
-        # You *need* to do this in this exact way; datetime.replate(tzinfo)
-        #   will give weird results like a timezone offset of -07:28 !
-        # thisTZ needs to be the timezone of the machine where the data file
-        #   was written, and since it's Windows it's likely to be local time.
-        dtobj_aware = thisTZ.localize(dtobj)
-        # dtobj_utc = dtobj_aware.astimezone(pytz.UTC)
-
-        # Start to assemble the output dictionary.
-        fields = {"timestampdt": dtobj_aware,
-                  "influx_ts_s": round(dtobj_aware.timestamp())}
-
-        for each in storageMap:
-            fields.update({storageMap[each]: float(allfields[each])})
+        for idx, name in storageMap.items():
+            fields.update({name: float(allfields[idx])})
 
     root = {rootname: fields}
-    if fields != {}:
+    if fields:
         npacket = xmld.unparse(root, pretty=True)
 
     return npacket

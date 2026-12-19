@@ -16,7 +16,7 @@ and writes InfluxDB packets under the ``LightPath`` measurement,
 including the derived active cube-port state.
 """
 
-from ligmos import utils
+from dataservants.dbcommit import buildAndCommit
 
 
 def parserLPI(_, msg, db=None):
@@ -48,8 +48,15 @@ def parserLPI(_, msg, db=None):
 
     key = msg.split("=")[0]
     value = msg.split("=")[1]
-    covers, coords = False, False
+    covers, coords, covercoord = False, False, False
     skip = False
+    # Coordinate values are set in the branch matching the key; the
+    #   defaults below just keep every name defined on every path.
+    #   port[0] is the bottom/thru port; ports[1:] are directly mapped
+    #   to the fold mirrors (Ports A, B, C, D == Mirror 1, 2, 3, 4).
+    i1 = None
+    f1 = f2 = f3 = f4 = None
+    port0, port1, port2, port3, port4 = 0, 0, 0, 0, 0
 
     if key.lower() == 'mirrorcovermode' or \
        key.lower() == 'instrumentcoverstate':
@@ -80,12 +87,6 @@ def parserLPI(_, msg, db=None):
         #   As of 2018 08, mirror 1 is a NIR dichroic so that means
         #   technically two ports are active or available at least.
         inthresh = 100
-        # Default port status;
-        #   port[0] is the bottom/thru port
-        #   ports[1:] are directly mapped to the fold mirrors
-        #   To match other terminology:
-        #   Ports A, B, C, D == Mirror 1, 2, 3, 4
-        port0, port1, port2, port3, port4 = 0, 0, 0, 0, 0
         if f1 > inthresh:
             port0, port1, port2, port3, port4 = 0, 1, 0, 0, 0
         elif f2 > inthresh:
@@ -99,6 +100,7 @@ def parserLPI(_, msg, db=None):
     elif key.lower() == "instrumentcoverstagecoordindate":
         i1 = float(value)
         coords = True
+        covercoord = True
     else:
         # If it's not one of these, just cheat and pass
         #   (to skip "foldMirrorsState=..." for example)
@@ -106,12 +108,16 @@ def parserLPI(_, msg, db=None):
 
     if skip is False:
         meas = ["LightPath"]
+        # The branch below that matches the key sets tags and fields;
+        #   the defaults just keep them defined on every path.
+        tags = None
+        fields = None
         if covers is True:
             tags = {"Covers": key}
             fields = {"State": value}
         elif coords is True:
             # Figure out which coordinates we're storing
-            if 'i1' in vars():
+            if covercoord is True:
                 fields = {"CoverCoord": i1}
                 tags = {"Coordinates": "InstCover"}
             else:
@@ -129,14 +135,4 @@ def parserLPI(_, msg, db=None):
                 tags = {"Coordinates": "CubeMirrors"}
 
         # Note: passing ts=None lets python Influx do the timestamp for you.
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
-
-        # print(packet)
-
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        buildAndCommit(meas, tags, fields, db)

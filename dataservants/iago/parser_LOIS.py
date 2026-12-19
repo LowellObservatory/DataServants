@@ -20,9 +20,12 @@ InfluxDB under the ``InstrumentTelemetry`` measurement.
 import os
 import datetime as dt
 
-from ligmos import utils
+from dataservants.dbcommit import buildAndCommit
 
 
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_LOIS).
+# pylint: disable-next=unused-argument
 def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     """Parse one LOIS log line and store any photometry it contains.
 
@@ -50,7 +53,7 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
             profile fit fails; matching lines are skipped.
             Defaults to 100.0.
         schema: Unused; required only for compatibility with the
-            consumer call signature.
+            consumer call signature. Defaults to None.
     """
     # ts = hed['timestamp']
     topic = os.path.basename(hed['destination'])
@@ -124,12 +127,4 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     # Make the InfluxDB packet and store it, skipping if fields is None
     if fields is not None:
         # Note: passing ts=None lets python Influx do the timestamp for you
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
-
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        buildAndCommit(meas, tags, fields, db)

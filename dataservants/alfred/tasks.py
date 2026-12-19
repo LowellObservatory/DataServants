@@ -16,7 +16,13 @@ import numpy as np
 
 from ligmos import utils
 
+from dataservants.dbcommit import commitPacket
 
+
+# debug is part of the action API convention (the driver calls this
+#   with debug=), so the name can't change; it is intentionally unused
+#   while superdebug is hardcoded off below.
+# pylint: disable-next=unused-argument
 def actionPing(iobj, db=None, debug=False):
     """Ping a remote machine and record its response.
 
@@ -78,9 +84,5 @@ def actionPing(iobj, db=None, debug=False):
 
     if superdebug is True:
         print(packet)
-    if packet != []:
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+    commitPacket(packet, db, iobj.tablename)
     return packet

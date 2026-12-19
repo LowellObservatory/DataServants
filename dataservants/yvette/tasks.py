@@ -19,6 +19,9 @@ from ligmos import utils
 from . import filehashing
 
 
+# args/hfname/debug: documented placeholder for the planned directory
+#   cleaning API; the signature is the point.
+# pylint: disable-next=unused-argument
 def cleanActions(args, hfname, debug=False):
     """Placeholder for the directory cleaning logic (not yet implemented).
 
@@ -29,7 +32,6 @@ def cleanActions(args, hfname, debug=False):
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
     """
-    pass
 
 
 def packActions(args, hfname, debug=False):
@@ -63,6 +65,9 @@ def packActions(args, hfname, debug=False):
     else:
         return "PROBLEM"
 
+    # The hash file could not be written
+    return None
+
 
 def verificationActions(args, hfname, debug=False):
     """Logic needed to verify hashes in a given data directory.
@@ -93,7 +98,7 @@ def verificationActions(args, hfname, debug=False):
                                      htype=args.hashtype, debug=debug)
 
     # If norepack is False and there's files to repack...then do it
-    if args.norepack is False and broken[2] != []:
+    if args.norepack is False and broken[2]:
         hash1 = filehashing.makeManifest(args.dir, filetype=args.filetype,
                                          htype=args.hashtype, debug=debug)
 
