@@ -288,7 +288,7 @@ def parserPDU(_, msg, db=None, schema=None):
     IPC up/down messages are ignored; outlet messages are stored under
     the ``PDUStates`` measurement with the host short name, outlet
     number, and label as tags and a binary ``State`` field (1 for ON,
-    0 otherwise).
+    0 otherwise) - the label is repeated as a field as well.
 
     Args:
         _: Message headers, unused. Kept for compatibility with the

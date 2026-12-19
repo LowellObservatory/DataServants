@@ -19,7 +19,8 @@ own datasheet, so the output will be 20 fields and not 21; the last one
 is supposed to show the status of the alert/relay but it's never
 there.
 
-Example input (two lines of 10 space-separated fields):
+Example input (the sensor's two output lines, shown wrapped as four
+lines of ten for readability):
 
     Date       Time        T V  SKY      AMB   CASE    WIND HUM
     2021-04-27 16:16:23.46 C K  -18.0    8.8   20.8    3.1  53
@@ -38,10 +39,11 @@ def boltwood_clarityii(msg,
                        timezone='US/Arizona'):
     """Parse a Boltwood Clarity II data file into an XML packet.
 
-    The file must contain exactly 20 space-separated fields after the
-    date and time. The date/time are localized to the writer's
-    timezone (the sensor runs on Windows in local time, so
-    ``thisTZ.localize()`` is used rather than assigning ``tzinfo``).
+    The file must contain exactly 20 space-separated fields in total
+    (the date and time plus the unit codes and data fields).
+    The date/time are localized to the writer's timezone (the sensor
+    runs on Windows in local time, so ``thisTZ.localize()`` is used
+    rather than assigning ``tzinfo``).
     Temperature and wind units, the flag codes (rain, moisture,
     clouds, wind, light, closure), and the raw flag integers are all
     included in the output; the raw sky temperature is recovered as

@@ -23,10 +23,11 @@ def buildConsumer(dbconn=None, tSpecial=None, tkXMLSpecial=None,
                   tBool=None):
     """Build a site broker consumer from per-site topic route tables.
 
-    NOTE: the special parsers (the values in ``tSpecial`` and
-    ``tkXMLSpecial``) must all take the following arguments:
-        headers, body, db=None, schema=None
-    This is to ensure compatibility with the consumer provided inputs!
+    NOTE: the special parsers must match the consumer's call contract:
+    ``tSpecial`` parsers are called as ``funcRef(headers, body,
+    db=dbconn)`` and ``tkXMLSpecial`` parsers as
+    ``funcRef(parsed, db=dbconn)``, where ``parsed`` is the
+    schema-parsed payload.
 
     Args:
         dbconn: Database connection object handed to the consumer for
@@ -38,8 +39,9 @@ def buildConsumer(dbconn=None, tSpecial=None, tkXMLSpecial=None,
             Defaults to None.
         tXML: Topics parseable directly via XML schema.
             Defaults to None.
-        tJSON: JSON topics (a list of topics, or a dict of topic to
-            extra tags). Defaults to None.
+        tJSON: JSON topics as a dict of topic to extra tags (the
+        consumer only handles a dict, not a list of topics).
+        Defaults to None.
         tFloat: Topics that are just bare floats. Defaults to None.
         tStr: Topics that are just words/strings. Defaults to None.
         tBool: Topics that are just bools. Defaults to None.

@@ -30,9 +30,10 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     """Parse one LOIS log line and store any photometry it contains.
 
     The time prefix (``HH:MM:SS``) is combined with the current UT date
-    (the LOIS log omits the date). Lines that do not start with a valid
-    time prefix are printed and skipped. The log level and the message
-    text after the ``Level_N:`` marker are extracted. Only Level_2
+    (the LOIS log omits the date). Lines whose first eight characters
+    do not hold the ``HH:MM:SS`` shape (two colons) are printed and
+    skipped. The log level and the message text after the ``Level_N:``
+    marker is extracted.
     ``SendAnalysis`` lines whose frame starts with ``PHOT`` yield data:
     frame number, subframe number, centroid (x/y), FWHM, instrument
     magnitude and its error, and sky mean.

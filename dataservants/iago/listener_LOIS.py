@@ -12,8 +12,9 @@
 
 Constructs a ``LIGBaseConsumer`` (from the ligmos package) whose routing
 table sends LOIS broker topics to the appropriate handlers: the
-``*.loisTelemetry`` XML topics and the LOUI instrument log topics, which
-all go to the shared LOIS log parser.
+``*.loisTelemetry`` XML-schema topics and the LOUI instrument log
+topics, which go to the shared LOIS log parser
+(``parserLOlogs``).
 """
 
 from .consumerbuilder import buildConsumer

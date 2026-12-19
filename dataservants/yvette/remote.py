@@ -10,8 +10,8 @@
 
 """Yvette actions, to link remote calls with locally running functions.
 
-action* functions provide the interface between the command line and the
-lower level routines internal to Yvette that actually do the work
+action* functions provide the interface between the calling worker and
+the lower level routines that actually do the work on the remote target
 (such as ``ligmos.utils.files`` or ``ligmos.utils.cpumem``).
 """
 
@@ -357,8 +357,8 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
     ``ligmos.utils.files.checkFreeSpace``.
 
     Args:
-        eSSH: SSHHandler instance describing the parameters needed to
-            open the SSH connection to the target host.
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
         baseYcmd: String describing how to properly start Yvette on the
             target. Should include any necessary EXPORT statements
             before calling python to take care of any environment
@@ -366,10 +366,9 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
         iobj: InstrumentHost instance containing the instrument machine
             target information (host, srcdir, tablename), populated via
             the instrument config parser in the ligmos package.
-        db: InfluxDB connection with a ``singleCommit`` method; the
-            packet is only committed when this is not None, in which
-            case the InfluxDB packet is constructed but not written
-            anywhere. Defaults to None.
+        db: InfluxDB connection with a ``singleCommit`` method. The
+            packet is built either way, but it is only committed when
+            this is not None. Defaults to None.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
 
@@ -446,8 +445,8 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     the CPU/memory helpers in ``ligmos.utils.cpumem``.
 
     Args:
-        eSSH: SSHHandler instance describing the parameters needed to
-            open the SSH connection to the target host.
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
         iobj: InstrumentHost instance containing the instrument machine
             target information (host, tablename), populated via the
             instrument config parser in the ligmos package.
@@ -455,10 +454,9 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
             target. Should include any necessary EXPORT statements
             before calling python to take care of any environment
             problems.
-        db: InfluxDB connection with a ``singleCommit`` method; the
-            packet is only committed when this is not None, in which
-            case the InfluxDB packet is constructed but not written
-            anywhere. Defaults to None.
+        db: InfluxDB connection with a ``singleCommit`` method. The
+            packet is built either way, but it is only committed when
+            this is not None. Defaults to None.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
 

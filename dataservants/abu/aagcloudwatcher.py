@@ -25,8 +25,8 @@ def aagcloudwatcher(msg,
     """Parse an AAG Cloud Watcher data file into an XML packet.
 
     The file must contain exactly two comma-separated lines (a header
-    and a value line) with 20 fields after the date and time are
-    popped off. The date/time are localized to the writer's timezone
+    and a value line); each has 20 fields: a date, a time, and 18
+    measurement columns. The date/time are localized to the writer's timezone
     (the sensor runs on Windows in local time, so ``pytz.localize()``
     is used rather than assigning ``tzinfo``).
     Empty values are dropped, ``RainHeatingPercentage`` has its percent

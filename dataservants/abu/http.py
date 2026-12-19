@@ -49,7 +49,8 @@ def webgetter(resourceloc, params=None, data=None, user=None, pw=None,
         resp.content: The response body.
 
     Raises:
-        RCE: On a request timeout or a non-OK HTTP response.
+        ConnectionError: (from requests) On a request timeout or a
+        non-OK HTTP response.
     """
     if user or pw is not None:
         auth = HTTPBasicAuth(user, pw)

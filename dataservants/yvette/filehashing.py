@@ -249,14 +249,15 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
 
 def verifyFiles(mdir, htype='xx64', bsize=2**25,
                 filetype="*.fits", debug=False):
-    """Verify file hashes against those in a given list.
+    """Verify file hashes against the hardcoded hash file in the directory.
 
-    Given a directory, recursively look for all files matching filetype
-    and calculate their hashes.  It stores the hashes in a dict
-    keyed to the filename, which is then compared to the hash file read in
-    from ``hfname``.  The two are compared by the basename of their keys to
-    allow for mounting/storage path differences.  A list of files in the given
-    directory that fail the check is returned.
+    Given a directory, recursively look for all files matching ``filetype``
+    and calculate their hashes.  The freshly computed hashes are then
+    compared to the hash file read in from the same directory
+    (``AListofHashes`` with the ``htype`` extension).  The two are compared
+    by the basename of their keys to allow for mounting/storage path
+    differences.  The results are returned as a 4-tuple; see the Returns
+    section for the individual parts.
 
     .. warning::
         The hash file name is hardcoded to

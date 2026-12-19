@@ -32,8 +32,9 @@ def parserLPI(_, msg, db=None):
     ``CoverCoord`` field. The fold-mirror stage coordinates become
     ``Mirror1``-``Mirror4`` fields plus derived ``Port0State``-
     ``Port4State`` fields: any mirror coordinate above 100 counts as
-    "in the beam", which selects the active cube port (port 0 is the
-    bottom/thru port; ports 1-4 map to mirrors 1-4). Any other key is
+    "in the beam" and marks the matching port active (ports 1-4 map
+    to mirrors 1-4); the bottom/thru port (port 0) is active when no
+    mirror is in the beam and also when mirror 4 is. Any other key is
     skipped.
 
     Args:
