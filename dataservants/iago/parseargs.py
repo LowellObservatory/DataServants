@@ -22,6 +22,12 @@ def extraArguments(parser):
     setup of the parser details/format/whatever.
 
     If there are none, it just returns the parser unchanged.
+
+    Args:
+        parser: The shared argparse parser to extend.
+
+    Returns:
+        parser: The parser, unchanged.
     """
 
     # An example...

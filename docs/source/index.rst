@@ -17,13 +17,15 @@ InfluxDB.
 
    The dataservants package <dataservants>
    Top-level driver scripts <scripts>
+   Example and diagnostic scripts <examples>
 
 .. note::
 
    Two parts of the repository are intentionally not autodoc'd: the
-   ``toymodels`` package (throwaway test scripts, no package
-   ``__init__.py``) and ``confDebugging.py`` (it opens broker connections
-   at import time). Their modules are still documented in source.
+   ``toymodels`` package (throwaway test scripts and retired example
+   drivers, no package ``__init__.py``) and ``confDebugging.py`` (it
+   opens broker connections at import time). Their modules are still
+   documented in source.
 
 Indices and tables
 ==================

@@ -10,8 +10,8 @@
 
 """Yvette actions, to link remote calls with locally running functions.
 
-action* functions provide the interface between the command line and the
-lower level routines internal to Yvette that actually do the work
+action* functions provide the interface between the calling worker and
+the lower level routines that actually do the work on the remote target
 (such as ``ligmos.utils.files`` or ``ligmos.utils.cpumem``).
 """
 
@@ -19,6 +19,8 @@ import json
 import datetime as dt
 
 from ligmos import utils
+
+from dataservants.dbcommit import commitPacket
 
 
 def rStringVerify(baseYcmd, ldir, filetype):
@@ -142,7 +144,7 @@ def commandYvetteSimple(eSSH, baseYcmd, args, iobj, cmd, debug=False):
         baseYcmd: Base Yvette command line to prefix the command with.
         args: Parsed command line arguments (``rangeNew``,
             ``rangeOld``, ``oldest``).
-        iobj: InstrumentHost instance for the target (srcdir, dirmask,
+        iobj: Instrument configuration object for the target (srcdir, dirmask,
             filemask).
         cmd: Short command name: 'findnew', 'findold', or 'verify'.
         debug: Bool to trigger additional debugging outputs.
@@ -196,7 +198,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
         eSSH: SSH connection object for the instrument host (with a
             ``sendCommand`` method).
         baseYcmd: Base Yvette command line to prefix the command with.
-        iobj: InstrumentHost instance for the target (host, tablename).
+        iobj: Instrument configuration object for the target (host, tablename).
         procName: Name of the process to look for. Defaults to 'lois'.
         db: InfluxDB connection with a ``singleCommit`` method; packets
             are only committed when this is not None.
@@ -205,7 +207,10 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
             Defaults to False.
 
     Returns:
-        packets: List of InfluxDB-style packets made from the answer.
+        packets: List of the per-PID packets made from the answer.
+        The status heartbeat packet is committed to the database but
+        is not included in the returned list (the packet list is
+        reset before the per-PID packets are appended).
     """
     # A place to store any/all packets that are made here, to be returned
     packets = []
@@ -282,10 +287,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
                                                    tags=ptags,
                                                    fields=spa)
         # Store the packet
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+        commitPacket(packet, db, iobj.tablename)
 
         packets.append(packet)
 
@@ -341,11 +343,7 @@ def actionProcess(eSSH, baseYcmd, iobj, procName='lois',
                                                                tags=ptags,
                                                                fields=gf)
                     # Store the packet
-                    if db is not None:
-                        # Actually commit the packet. singleCommit opens it,
-                        #   writes the packet, and then optionally closes it.
-                        db.singleCommit(packet, table=iobj.tablename,
-                                        close=True)
+                    commitPacket(packet, db, iobj.tablename)
 
                     # THIS COULD FAIL AND BE WEIRD IF writeToDB ISN'T FIXED
                     packets.append(packet)
@@ -362,19 +360,18 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
     ``ligmos.utils.files.checkFreeSpace``.
 
     Args:
-        eSSH: SSHHandler instance describing the parameters needed to
-            open the SSH connection to the target host.
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
         baseYcmd: String describing how to properly start Yvette on the
             target. Should include any necessary EXPORT statements
             before calling python to take care of any environment
             problems.
-        iobj: InstrumentHost instance containing the instrument machine
+        iobj: Instrument configuration object containing the instrument machine
             target information (host, srcdir, tablename), populated via
             the instrument config parser in the ligmos package.
-        db: InfluxDB connection with a ``singleCommit`` method; the
-            packet is only committed when this is not None, in which
-            case the InfluxDB packet is constructed but not written
-            anywhere. Defaults to None.
+        db: InfluxDB connection with a ``singleCommit`` method. The
+            packet is built either way, but it is only committed when
+            this is not None. Defaults to None.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
 
@@ -383,7 +380,7 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
         measurement name, timestamp, tag(s), and the actual values.
         The packet's main key is ``FreeSpace`` and the values are in
         GiB (2**30 bytes == 1 GiB) to prevent 32-bit integer overflows
-        that were occuring when doing math with the original values
+        that were occurring when doing math with the original values
         reported by ``os.statvfs`` in bytes.
 
         .. code-block:: python
@@ -438,11 +435,7 @@ def actionSpace(eSSH, baseYcmd, iobj, db=None, debug=False):
 
     if superdebug is True:
         print(packet)
-    if packet != []:
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+    commitPacket(packet, db, iobj.tablename)
     return packet
 
 
@@ -455,19 +448,18 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     the CPU/memory helpers in ``ligmos.utils.cpumem``.
 
     Args:
-        eSSH: SSHHandler instance describing the parameters needed to
-            open the SSH connection to the target host.
-        iobj: InstrumentHost instance containing the instrument machine
+        eSSH: SSH connection object for the instrument host (with a
+            ``sendCommand`` method).
+        iobj: Instrument configuration object containing the instrument machine
             target information (host, tablename), populated via the
             instrument config parser in the ligmos package.
         baseYcmd: String describing how to properly start Yvette on the
             target. Should include any necessary EXPORT statements
             before calling python to take care of any environment
             problems.
-        db: InfluxDB connection with a ``singleCommit`` method; the
-            packet is only committed when this is not None, in which
-            case the InfluxDB packet is constructed but not written
-            anywhere. Defaults to None.
+        db: InfluxDB connection with a ``singleCommit`` method. The
+            packet is built either way, but it is only committed when
+            this is not None. Defaults to None.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
 
@@ -475,8 +467,10 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
         packet: InfluxDB-style packet (list of dicts) containing the
         measurement name, timestamp, tag(s), and the actual values.
         The packet's main key is ``MachineStats`` and the values are
-        in percent (0-1) for the CPU stats and in GiB for the memory
-        stats.
+        in percent (0-100) for the CPU stats, load averages for the
+        ``sys1MinLoad``/``sys5MinLoad``/``sys15MinLoad`` fields, in
+        GiB for the memory sizes, and as a fraction (0-1) for
+        ``memPercent``.
 
         .. code-block:: python
 
@@ -530,21 +524,21 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
 
     gf = {}
     if fsa != {}:
-        for each in dbmapCPU:
+        for each, cpukey in dbmapCPU.items():
             try:
-                gf.update({each: fsa['MachineCPU'][dbmapCPU[each]]})
+                gf.update({each: fsa['MachineCPU'][cpukey]})
             except KeyError:
                 pass
 
-        for oach in dbmapLoad:
+        for oach, loadkey in dbmapLoad.items():
             try:
-                gf.update({oach: fsa['MachineLoads'][dbmapLoad[oach]]})
+                gf.update({oach: fsa['MachineLoads'][loadkey]})
             except KeyError:
                 pass
 
-        for pach in dbmapMem:
+        for pach, memkey in dbmapMem.items():
             try:
-                gf.update({pach: fsa['MachineMem'][dbmapMem[pach]]})
+                gf.update({pach: fsa['MachineMem'][memkey]})
             except KeyError:
                 pass
 
@@ -559,11 +553,7 @@ def actionStats(eSSH, baseYcmd, iobj, db=None, debug=False):
     if superdebug is True:
         print(gf)
         print(packet)
-    if packet != []:
-        if db is not None:
-            # Actually commit the packet. singleCommit opens it,
-            #   writes the packet, and then optionally closes it.
-            db.singleCommit(packet, table=iobj.tablename, close=True)
+    commitPacket(packet, db, iobj.tablename)
     return packet
 
 

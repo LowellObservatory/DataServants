@@ -18,6 +18,8 @@ bucket so nothing is lost.
 
 from ligmos.utils.packetizer import makeInfluxPacket
 
+from dataservants.dbcommit import commitPacket
+
 
 def keymap(devType="PurpleAir_PA-II"):
     """Map PurpleAir sensor JSON fields to frontend-friendly metrics.
@@ -25,13 +27,15 @@ def keymap(devType="PurpleAir_PA-II"):
     For the PA-II device type, returns a dict whose keys are metrics
     and whose values are a pair ``(tags, data keys)``:
 
-    - value[0]: dict of tag names and values
-    - value[1]: list of associated data keys returned from the device
+    - value[0]: a list holding the tag dict (tag names and values)
+    - value[1]: a list of the associated data keys returned from the device
 
     Instead of mapping everything, only the specific fields for
-    sensors A & B are mapped; the rest are dumped into an ``info``
-    (metadata) tag. ``_b`` postfixes are stripped out since they are
-    handled better with tags.
+    sensors A & B are mapped and the rest are dumped into the
+    ``metadata`` bucket. The sensor-``_b`` variants stay in the
+    mapping as their own buckets (distinguished by the ``sensor``
+    tag); the postfix is stripped from stored field keys downstream
+    in ``parserPurpleAir``.
 
     Args:
         devType: Device type string from the sensor JSON.
@@ -100,7 +104,6 @@ def parserPurpleAir(rP, db=None):
         was not parsed (unknown device type or an error occurred).
     """
     # rP == [meas, ts, timeprec, fields]
-    meas = rP[0]
     ts = rP[1]
     timeprec = rP[2]
     rjson = rP[3]
@@ -153,7 +156,7 @@ def parserPurpleAir(rP, db=None):
             print("Well shit")
             print(str(err))
 
-        if allSets != {}:
+        if allSets:
             purpleDBprep(ts, timeprec, allSets, db=db)
 
     return allSets
@@ -162,8 +165,8 @@ def parserPurpleAir(rP, db=None):
 def purpleDBprep(ts, timeprec, allSets, db=None):
     """Convert parsed PurpleAir metric buckets into InfluxDB packets.
 
-    For each metric in ``allSets``, builds a Line-Protocol packet from
-    the metric's tags and fields. The ``_b`` postfix (the sensor B
+    For each metric in ``allSets``, builds an InfluxDB packet (a list
+    of dicts) from the metric's tags and fields. The ``_b`` postfix (the sensor B
     marker kept in the stored name) is stripped from the measurement
     name before posting.
 
@@ -191,8 +194,4 @@ def purpleDBprep(ts, timeprec, allSets, db=None):
                                tags=tags, ts=ts)
         print(pkt)
 
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(pkt, timeprec=timeprec,
-                            table=db.tablename, close=True)
+        commitPacket(pkt, db, timeprec=timeprec)

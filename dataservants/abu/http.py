@@ -17,10 +17,10 @@ exception type.
 """
 
 
-from requests import get, post
+from requests import get
 from requests.exceptions import ConnectionError as RCE
 from requests.exceptions import Timeout as TO
-from requests.auth import HTTPDigestAuth, HTTPBasicAuth
+from requests.auth import HTTPBasicAuth
 
 
 def webgetter(resourceloc, params=None, data=None, user=None, pw=None,
@@ -49,7 +49,8 @@ def webgetter(resourceloc, params=None, data=None, user=None, pw=None,
         resp.content: The response body.
 
     Raises:
-        RCE: On a request timeout or a non-OK HTTP response.
+        ConnectionError: (from requests) On a request timeout or a
+        non-OK HTTP response.
     """
     if user or pw is not None:
         auth = HTTPBasicAuth(user, pw)
@@ -59,10 +60,10 @@ def webgetter(resourceloc, params=None, data=None, user=None, pw=None,
     try:
         resp = get(resourceloc, params=params, data=data, auth=auth,
                    timeout=timeout)
-    except TO:
+    except TO as exc:
         # This should be caught in the calling loop and handled appropriately
         print("HTTP GET timed out!  Is this thing on?")
-        raise RCE
+        raise RCE from exc
     # Check the HTTP response;
     #   200 - 400 == True
     #   400 - 600 == False

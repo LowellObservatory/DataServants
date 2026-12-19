@@ -14,8 +14,6 @@ These are complex actions that usually involve Yvette, in addition
 to some extra processing logic to make sure things are all ok.
 """
 
-import datetime as dt
-
 from ligmos import utils
 from .. import yvette
 
@@ -23,11 +21,11 @@ from .. import yvette
 def buttleData(eSSH, baseYcmd, args, iobj):
     """Buttle (archive) new data from the instrument host locally.
 
-    Makes sure the local destination directory exists, asks Yvette for
-    the list of "new" directories on the instrument host (via her
-    ``findnew`` command), then rsyncs each directory one by one to the
-    local destination so the per-directory transfer stats can be
-    gathered.
+    Checks that the local destination directory exists (printing a
+    warning if not), asks Yvette for a list of "new" directories on
+    the instrument host (via her ``findnew`` command), and then
+    rsyncs each directory one at a time to the local destination, so
+    the per-directory transfer stats can be gathered.
 
     Args:
         eSSH: SSH connection object for the instrument host (used by
@@ -35,12 +33,9 @@ def buttleData(eSSH, baseYcmd, args, iobj):
         baseYcmd: Base Yvette command line to run remotely.
         args: Parsed command line arguments (e.g. ``debug``,
             ``rangeNew``, ``rangeOld``, ``oldest``).
-        iobj: InstrumentHost instance for the target (host, user,
+        iobj: Instrument configuration object for the target (host, user,
             srcdir, destdir).
     """
-    # For debugging alarms
-    startt = dt.datetime.utcnow()
-
     # Rename to control line length
     yR = yvette.remote
 

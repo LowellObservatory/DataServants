@@ -20,16 +20,20 @@ InfluxDB under the ``InstrumentTelemetry`` measurement.
 import os
 import datetime as dt
 
-from ligmos import utils
+from dataservants.dbcommit import buildAndCommit
 
 
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_LOIS).
+# pylint: disable-next=unused-argument
 def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     """Parse one LOIS log line and store any photometry it contains.
 
     The time prefix (``HH:MM:SS``) is combined with the current UT date
-    (the LOIS log omits the date). Lines that do not start with a valid
-    time prefix are printed and skipped. The log level and the message
-    text after the ``Level_N:`` marker are extracted. Only Level_2
+    (the LOIS log omits the date). Lines whose first eight characters
+    do not hold the ``HH:MM:SS`` shape (two colons) are printed and
+    skipped. The log level and the message text after the ``Level_N:``
+    marker is extracted.
     ``SendAnalysis`` lines whose frame starts with ``PHOT`` yield data:
     frame number, subframe number, centroid (x/y), FWHM, instrument
     magnitude and its error, and sky mean.
@@ -50,7 +54,7 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
             profile fit fails; matching lines are skipped.
             Defaults to 100.0.
         schema: Unused; required only for compatibility with the
-            consumer call signature.
+            consumer call signature. Defaults to None.
     """
     # ts = hed['timestamp']
     topic = os.path.basename(hed['destination'])
@@ -124,12 +128,4 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
     # Make the InfluxDB packet and store it, skipping if fields is None
     if fields is not None:
         # Note: passing ts=None lets python Influx do the timestamp for you
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
-
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        buildAndCommit(meas, tags, fields, db)

@@ -51,15 +51,18 @@ def main():
     a silent subscriber.
 
     In each loop iteration, every config section is processed: the
-    resource is fetched (http/https via ``webgetter`` using the
-    server's own UTC time, or a local file read only when its hash
-    has changed since the last pass), parsed according to its
+    resource is fetched (http/https via ``webgetter``, or a local
+    file read only when its hash has changed since the last pass),
+    parsed according to its
     ``devicetype`` (Columbia Orion, iSense power monitor,
     Meteobridge/Davis Vantage Pro2, Boltwood Clarity II, AAG
     CloudWatcher, virtual weather station CSV, or PurpleAir PA-II),
     optionally pushed online (e.g. a Weather Underground
     republish via ``prepWU``) when configured, and finally published
-    to the section's broker topic. Dict results (the Meteobridge
+    to the section's broker topic. Parsers and online pushers that
+    need a timestamp are given Abu's own UTC clock, since the
+    weather servers' timekeeping is unreliable. Dict results (the
+    Meteobridge
     per-gauge packets) are published with each key appended to the
     base publication topic so Iago can pick them up separately.
     The loop then naps in small sleep chunks so SIGTERM is answered
@@ -71,7 +74,7 @@ def main():
     conf = './config/abu.conf'
     passes = './config/passwords.conf'
     logfile = '/tmp/abu.log'
-    desc = "Abu: The Kleptomaniac Scraper"
+    desc = "Abu: The Kleptomaniac Monkey"
     eargs = parseargs.extraArguments
     conftype = classes.sneakyTarget
 
@@ -118,12 +121,13 @@ def main():
             sObj = config[sect]
             connObj = amqs[sObj.broker][0]
             wxml = ''
+            # The timekeeping on these weather servers I'm pulling from
+            #   is absolutely awful, so just use my server time since it
+            #   won't be minutes off. The parsers and pushers below need
+            #   it regardless of the resourcemethod.
+            now = dt.now().astimezone(pytz.UTC)
             if sObj.resourcemethod.lower() in ['http', 'https']:
                 try:
-                    # The timekeeping on these weather servers I'm pulling
-                    #   from is absolutely awful, so just use my server time
-                    #   since it won't be minutes off
-                    now = dt.now().astimezone(pytz.UTC)
                     wxml = webgetter(sObj.resourcelocation,
                                      user=sObj.user,
                                      pw=sObj.password)

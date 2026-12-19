@@ -10,10 +10,13 @@
 
 """Yvette: The Data Maid
 
-Yvette is designed to live locally on each target machine and remotely called
-upon for work by a task using :mod:`dataservants.wadsworth`.  The remote
-actions are defined in ``ligmos.utils``, but the actual formatting for
-the remote actions are defined in :mod:`dataservants.yvette.remote`.
+Yvette is designed to live locally on each target machine and
+is remotely called upon for work by the tasks in
+:mod:`dataservants.wadsworth` and :mod:`dataservants.mandos`.
+The remote action functions are defined in
+:mod:`dataservants.yvette.remote`; the lower-level routines they
+drive (the SSH handler, the file and CPU/memory helpers) live in
+``ligmos.utils`` and run on the target machine.
 """
 
 import sys
@@ -69,13 +72,14 @@ def beginTidying(noprint=False):
     """Main entry point for Yvette, which also handles arguments.
 
     This will parse the arguments specified in
-    :mod:`dataservants.yvette.parseargs` and then act
-    accordingly, calling the various functions defined in
-    ``ligmos.utils.files`` or ``ligmos.utils.hashes``.
-
-    If this code is called remotely via :mod:`dataservants.wadsworth`
-    or :mod:`dataservants.alfred` then the interactions are defined in
-    :mod:`dataservants.yvette.remote`.
+    :mod:`dataservants.yvette.parseargs` and then act accordingly,
+    calling the various functions defined in ``ligmos.utils.files``
+    and ``ligmos.utils.cpumem``, with the hashing helpers in
+    ``ligmos.utils.hashes`` reached via :mod:`dataservants.yvette.tasks`
+    and :mod:`dataservants.yvette.filehashing`. If this code is
+    called remotely via :mod:`dataservants.wadsworth` or
+    :mod:`dataservants.mandos` then the interactions are defined
+    in :mod:`dataservants.yvette.remote`.
 
     Args:
         noprint: Whether to print return value to STDOUT.
@@ -178,7 +182,7 @@ def beginTidying(noprint=False):
         else:
             print("%s doesn't exist or isnt' readable" % (args.dir))
 
-    if rjson != {} and noprint is False:
+    if rjson and noprint is False:
         print(json.dumps(rjson))
 
     return rjson

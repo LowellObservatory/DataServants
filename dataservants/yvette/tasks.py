@@ -19,6 +19,9 @@ from ligmos import utils
 from . import filehashing
 
 
+# args/hfname/debug: documented placeholder for the planned directory
+#   cleaning API; the signature is the point.
+# pylint: disable-next=unused-argument
 def cleanActions(args, hfname, debug=False):
     """Placeholder for the directory cleaning logic (not yet implemented).
 
@@ -29,7 +32,6 @@ def cleanActions(args, hfname, debug=False):
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
     """
-    pass
 
 
 def packActions(args, hfname, debug=False):
@@ -43,10 +45,10 @@ def packActions(args, hfname, debug=False):
             Defaults to False.
 
     Returns:
-        hfcheck: A string containing the full path to the created hash
+        hfname: A string containing the full path to the created hash
         file. If the hash file could not be created (no files to hash,
         or a failed write), it returns the string "PROBLEM" or None
-        indicating a problem has occured.
+        indicating a problem has occurred.
     """
     # Create a manifest dict
     hash1 = filehashing.makeManifest(args.dir, filetype=args.filetype,
@@ -62,6 +64,9 @@ def packActions(args, hfname, debug=False):
             return hfname
     else:
         return "PROBLEM"
+
+    # The hash file could not be written
+    return None
 
 
 def verificationActions(args, hfname, debug=False):
@@ -79,7 +84,7 @@ def verificationActions(args, hfname, debug=False):
             Defaults to False.
 
     Returns:
-        broken: A list of 4 elements:
+        broken: A 4-element tuple:
             0) Number of files matching args.filetype found in directory
             1) List of files missing in the directory, but are in the
                hash file
@@ -93,7 +98,7 @@ def verificationActions(args, hfname, debug=False):
                                      htype=args.hashtype, debug=debug)
 
     # If norepack is False and there's files to repack...then do it
-    if args.norepack is False and broken[2] != []:
+    if args.norepack is False and broken[2]:
         hash1 = filehashing.makeManifest(args.dir, filetype=args.filetype,
                                          htype=args.hashtype, debug=debug)
 

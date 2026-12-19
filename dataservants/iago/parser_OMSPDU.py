@@ -18,8 +18,13 @@ packets tagged per card IP, port, type, and axis.
 
 from ligmos import utils
 
+from dataservants.dbcommit import commitPacket
 
-def parserStageResult(hed, msg, db=None, schema=None):
+
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_OMSPDU).
+# pylint: disable-next=unused-argument
+def parserStageResult(_, msg, db=None, schema=None):
     """Parse one OMS card reply and store it.
 
     The message is ``IP:PORT <omsMsg> [flags]``. Three shapes are
@@ -44,13 +49,14 @@ def parserStageResult(hed, msg, db=None, schema=None):
     queries simpler.
 
     Args:
-        hed: Message headers dict; the timestamp is unused.
+        _: Message headers dict; unused. Kept for compatibility with
+            the consumer call signature.
         msg: The OMS card message, ``IP:PORT <reply> [flags]``.
         db: Database connection with a ``singleCommit`` method (e.g. an
             InfluxDB handle) and a ``tablename`` attribute. Packets are
             only committed when this is not None. Defaults to None.
         schema: Unused; kept for compatibility when this is called as a
-            bound method by the consumer.
+            bound method by the consumer. Defaults to None.
     """
     # ts = hed['timestamp']
 
@@ -85,6 +91,10 @@ def parserStageResult(hed, msg, db=None, schema=None):
 
         # The initial .split(" ") at the get go orphaned the flags so get them
         omsFlag = cardMessage[2]
+        # axis/flagMsg are set by the flag chain below; None means an
+        #   unknown flag value (no packet is built for that message).
+        axis = None
+        flagMsg = None
         if omsFlag == '00000001':
             axis = "AX"
             flagMsg = "Complete"
@@ -137,17 +147,21 @@ def parserStageResult(hed, msg, db=None, schema=None):
             axis = "AA"
             flagMsg = "CommandError"
 
-        tags = {"cardIP": cardIP,
-                "port": cardPort,
-                "type": "motionupdate", "axis": axis}
-        fields = {"flagType": flagMsg}
+        if flagMsg is not None:
+            tags = {"cardIP": cardIP,
+                    "port": cardPort,
+                    "type": "motionupdate", "axis": axis}
+            fields = {"flagType": flagMsg}
 
-        packet = utils.packetizer.makeInfluxPacket(meas=meas,
-                                                   ts=None,
-                                                   tags=tags,
-                                                   fields=fields)
+            packet = utils.packetizer.makeInfluxPacket(meas=meas,
+                                                       ts=None,
+                                                       tags=tags,
+                                                       fields=fields)
 
-        packets += packet
+            packets += packet
+        else:
+            # Unknown flag value; there is nothing sensible to store
+            print("Unknown OMS motion flag: %s" % (omsFlag))
     elif len(vals) != len(axisLabels):
         # Check to see if this is an OMS user I/O query (detent) like "AZ; BX;"
         #   It'll just be two bytes if so
@@ -259,13 +273,12 @@ def parserStageResult(hed, msg, db=None, schema=None):
         # print(msg.strip())
         print(packets)
 
-    if packets != []:
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packets, table=db.tablename, close=True)
+    commitPacket(packets, db)
 
 
+# schema is kept for compatibility with the consumer call signature
+#   (see the tSpecial contract note in listener_OMSPDU).
+# pylint: disable-next=unused-argument
 def parserPDU(_, msg, db=None, schema=None):
     """Parse one PDU status message and store it.
 
@@ -275,7 +288,7 @@ def parserPDU(_, msg, db=None, schema=None):
     IPC up/down messages are ignored; outlet messages are stored under
     the ``PDUStates`` measurement with the host short name, outlet
     number, and label as tags and a binary ``State`` field (1 for ON,
-    0 otherwise).
+    0 otherwise) - the label is repeated as a field as well.
 
     Args:
         _: Message headers, unused. Kept for compatibility with the
@@ -285,7 +298,7 @@ def parserPDU(_, msg, db=None, schema=None):
             InfluxDB handle) and a ``tablename`` attribute. The packet is
             only committed when this is not None. Defaults to None.
         schema: Unused; kept for compatibility when this is called as a
-            bound method by the consumer.
+            bound method by the consumer. Defaults to None.
     """
     # ts = hed['timestamp']
 
@@ -325,7 +338,4 @@ def parserPDU(_, msg, db=None, schema=None):
                                                    tags=tag,
                                                    fields=fields)
 
-        # Actually commit the packet. singleCommit opens it,
-        #   writes the packet, and then optionally closes it.
-        if db is not None:
-            db.singleCommit(packet, table=db.tablename, close=True)
+        commitPacket(packet, db)

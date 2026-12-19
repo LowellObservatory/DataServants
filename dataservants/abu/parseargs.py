@@ -14,8 +14,6 @@ Provides the Abu-specific additions to the shared argument parser used
 by the driver scripts.
 """
 
-import argparse as argp
-
 
 def extraArguments(parser):
     """Abu's additional command line arguments.

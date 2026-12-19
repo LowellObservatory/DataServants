@@ -12,7 +12,7 @@
 
 For each instrument host, Wadsworth checks free space on the remote
 machine (via Yvette) and buttles (archives) the new data locally
-(rsing the new directories over). See ``main`` for the shared-setup
+(rsyncing the new directories over). See ``main`` for the shared-setup
 details; Mandos uses the same configuration for its cleanup work.
 """
 
@@ -86,7 +86,7 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
     Args:
         actions: Action list as returned by ``defineActions``.
-        iobj: InstrumentHost instance for the current instrument.
+        iobj: Instrument configuration object for the current instrument.
         args: Parsed command line arguments.
         baseYcmd: Base Yvette command line to run remotely.
         db: InfluxDB connection to commit results to (may be None).

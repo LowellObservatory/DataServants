@@ -79,7 +79,7 @@ def MegaMaid(loc, dirmask="[0-9]{8}.*", filetype="*.fits",
 
 
 def getListFilesSizes(mdir, filetype="*.fits", debug=False):
-    """Get a list of directories and the size of each file matching filetype.
+    """Get a list of files and the size of each file matching filetype.
 
     Args:
         mdir: Directory to look for files.
@@ -111,6 +111,9 @@ def getListFilesSizes(mdir, filetype="*.fits", debug=False):
     return ff, sizes
 
 
+# flist/htype/bsize/debug: documented placeholder for the planned
+#   mismatch-check API; the signature is the point.
+# pylint: disable-next=unused-argument
 def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
     """Placeholder for checking hash mismatches (not yet implemented).
 
@@ -118,11 +121,10 @@ def checkMismatches(flist, htype='xx64', bsize=2**25, debug=False):
         flist: List of files to check.
         htype: Hashing function type. Defaults to 'xx64'.
         bsize: Hashing function bite size in bytes.
-            Defaults to 2**25 (33554432 bytes, a.k.a. 4 MiB).
+            Defaults to 2**25 (33554432 bytes, a.k.a. 32 MiB).
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
     """
-    pass
 
 
 def makeManifest(mdir, htype='xx64', bsize=2**25,
@@ -151,8 +153,9 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
         mdir: Directory to look for files.
         htype: Hashing function type. See the list of allowed values
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
+            Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
-            or 33554432 bytes (a.k.a. 4 MiB).
+            or 33554432 bytes (a.k.a. 32 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.
         forcerecheck: Bool to trigger calculation of all the hashes
             again. Defaults to False.  If true, the existing hash file
@@ -164,8 +167,10 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
             Defaults to False.
 
     Returns:
-        existingHashes: Dictionary of hashed files, old and new, keyed
-        to their full path.
+        returnDict: Dictionary of hashed files (old and new), keyed to
+        the full path of each file when ``fullpath`` is True (the
+        default) or to the basename when it is False. None is
+        returned if no files match ``filetype``.
 
         .. code-block:: python
 
@@ -196,7 +201,7 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
         existingHashes = {}
 
     unq = []
-    if existingHashes == {}:
+    if not existingHashes:
         unq = ff
     else:
         # Check to see if the list of files found is different than the ones
@@ -238,22 +243,23 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
     if fullpath is True:
         returnDict = existingHashes
     else:
-        for fkey in existingHashes:
-            returnDict.update({basename(fkey): existingHashes[fkey]})
+        for fkey, fval in existingHashes.items():
+            returnDict.update({basename(fkey): fval})
 
     return returnDict
 
 
 def verifyFiles(mdir, htype='xx64', bsize=2**25,
                 filetype="*.fits", debug=False):
-    """Verify file hashes against those in a given list.
+    """Verify file hashes against the hardcoded hash file in the directory.
 
-    Given a directory, recursively look for all files matching filetype
-    and calculate their hashes.  It stores the hashes in a dict
-    keyed to the filename, which is then compared to the hash file read in
-    from ``hfname``.  The two are compared by the basename of their keys to
-    allow for mounting/storage path differences.  A list of files in the given
-    directory that fail the check is returned.
+    Given a directory, recursively look for all files matching ``filetype``
+    and calculate their hashes.  The freshly computed hashes are then
+    compared to the hash file read in from the same directory
+    (``AListofHashes`` with the ``htype`` extension).  The two are compared
+    by the basename of their keys to allow for mounting/storage path
+    differences.  The results are returned as a 4-tuple; see the Returns
+    section for the individual parts.
 
     .. warning::
         The hash file name is hardcoded to
@@ -266,8 +272,9 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
         mdir: Directory to look for files.
         htype: Hashing function type. See the list of allowed values
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
+            Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
-            or 33554432 bytes (a.k.a. 4 MiB).
+            or 33554432 bytes (a.k.a. 32 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.
         debug: Bool to trigger additional debugging outputs.
             Defaults to False.
@@ -292,8 +299,7 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
     # Record the number of files found matching given filetype
     if ff is None:
         return nfound, fpmissing, nohash, mismatch
-    else:
-        nfound = len(ff)
+    nfound = len(ff)
 
     # Read in the existing hash file
     hfname = mdir + "/AListofHashes." + htype

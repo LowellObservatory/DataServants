@@ -21,11 +21,6 @@ broker connections, and dispatches the actual work to the corresponding
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: Jester
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
 .. automodule:: Mandos
    :members:
    :undoc-members:

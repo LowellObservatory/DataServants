@@ -17,6 +17,8 @@ interface.
 
 import argparse as argp
 
+from dataservants.archiveargs import addArchiveWindowArgs
+
 
 def setup_arguments(prog=None):
     """Setup command line arguments that Yvette will use.
@@ -31,9 +33,11 @@ def setup_arguments(prog=None):
 
     Returns:
         (parser, args): The built ArgumentParser and the parsed
-        arguments. The actionable options (``-c``/``--clean``,
-        ``-p``/``--pack``, ``-v``/``--verify``, ``--MegaMaid``) are
-        mutually exclusive: only one acts per call to Yvette.
+        arguments. The actionable options ``-c``/``--clean``,
+        ``-p``/``--pack``, and ``-v``/``--verify`` are mutually
+        exclusive: only one acts per call to Yvette. The hidden
+        ``--MegaMaid`` option is in a separate group and may be
+        combined with one of them.
     """
     fclass = argp.ArgumentDefaultsHelpFormatter
 
@@ -54,25 +58,12 @@ def setup_arguments(prog=None):
                         help='Mask for finding data',
                         default="*.fits")
 
-    nhstr = 'Maximum age (days) of directory to still be actively archived'
-    parser.add_argument('--rangeNew', type=int,
-                        help=nhstr,
-                        default=2, nargs="?")
-
-    ohstr = 'Maximum age (days) of a directory before it will be cleared'
-    parser.add_argument('--rangeOld', type=int,
-                        help=ohstr,
-                        default=21, nargs="?")
-
-    parser.add_argument('--oldest', type=int,
-                        help='Age (days) beyond which to ignore directories',
-                        default=7300, nargs="?")
-
-    parser.add_argument('--hashtype', type=str,
-                        choices=['xx64', 'md5', 'sha1', 'sha256', 'sha512',
-                                 'sha3_256', 'sha3_512'],
-                        help='Type of hash to use for file integrity checks',
-                        default="xx64")
+    # Yvette's archive-window policy (shared flag definitions live in
+    #   dataservants.archiveargs; the other sites pass their own defaults).
+    addArchiveWindowArgs(parser,
+                         range_new=2,
+                         range_old=21,
+                         oldest=7300)
 
     parser.add_argument('--debug', action='store_true',
                         help='Print extra debugging messages while running',

@@ -69,7 +69,6 @@ target/
 remote.password
 *.conf
 ActiveMQProducer.py
-TopicSnooper.py
 
 # Ignore rando code dirs
 .vscode
@@ -94,3 +93,4 @@ mibs/*
 joeSnoop*.*
 wfsSnooping.*
 nasa42Snoop2021.*
+LDT_target_snoop*.*

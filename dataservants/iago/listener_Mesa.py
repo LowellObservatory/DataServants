@@ -16,16 +16,15 @@ table sends Mesa broker topics to the appropriate handlers: the NASA
 the Lorax dome-controller JSON topic.
 """
 
-from ligmos.utils import amqListeners as amqL
-
+from .consumerbuilder import buildConsumer
 from .parser_purpleair import parserPurpleAir
 
 
 def MesaConsumer(dbconn=None):
     """Build and return the Mesa site broker consumer.
 
-    Assembles the topic routing tables and passes them to a
-    ``LIGBaseConsumer``. ``LOUI.nasa42.loisTelemetry`` is an XML-schema
+    Assembles the topic routing tables and passes them to
+    ``buildConsumer``. ``LOUI.nasa42.loisTelemetry`` is an XML-schema
     topic, ``lig.aqi.purpleair.mesa.outside`` goes to
     ``parserPurpleAir``, and the Lorax dome-controller status topic is
     plain JSON.
@@ -41,36 +40,15 @@ def MesaConsumer(dbconn=None):
     # Topics that can be parsed directly via XML schema
     tXML = ['LOUI.nasa42.loisTelemetry']
 
-    # Topics that can be parsed directly via XML schema, but require more work
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
+    # Topics that can be parsed directly via XML schema, but require more
+    #   work (see buildConsumer for the special-parser contract)
     tkXMLSpecial = {'lig.aqi.purpleair.mesa.outside': parserPurpleAir}
 
-    # Topics that are just JSON
-    tJSON = ['/topic/lorax/pj1m/domecontroller/status']
+    # Topics that are just JSON: a dict of topic to the extra tags to
+    #   apply to the parsed fields (the consumer only handles a dict,
+    #   not a list of topics)
+    tJSON = {'/topic/lorax/pj1m/domecontroller/status':
+             {"name": "lorax", "devicetype": "domecontroller"}}
 
-    # Topics that are just bare floats
-    tFloat = None
-
-    # Topics that are just words/strings
-    tStr = None
-
-    # Topics that are just bools
-    tBool = None
-
-    # A *dict* of special topics and their custom parser/consumer.
-    #   NOTE: the special functions must all take the following arguments:
-    #       headers, body, db=None, schema=None
-    #   This is to ensure compatibility with the consumer provided inputs!
-    tSpecial = None
-
-    # Create our subclassed consumer with the above routes
-    consumer = amqL.LIGBaseConsumer(dbconn=dbconn,
-                                    tSpecial=tSpecial,
-                                    tkXMLSpecial=tkXMLSpecial,
-                                    tXML=tXML, tJSON=tJSON,
-                                    tFloat=tFloat, tStr=tStr, tBool=tBool)
-
-    return consumer
+    return buildConsumer(dbconn=dbconn, tXML=tXML,
+                         tkXMLSpecial=tkXMLSpecial, tJSON=tJSON)

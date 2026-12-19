@@ -104,7 +104,7 @@ def updateArguments(actions, iobj, args, baseYcmd, db=None):
 
     Args:
         actions: Action list as returned by ``defineActions``.
-        iobj: InstrumentHost instance for the current instrument.
+        iobj: Instrument configuration object for the current instrument.
         args: Parsed command line arguments.
         baseYcmd: Base Yvette command line to run remotely (unused by
             the ping action, kept for the common calling convention).
