@@ -62,7 +62,8 @@ def buildAndCommit(meas, tags, fields, db, table=None, **extra):
         tags: Tags dict.
         fields: Fields dict.
         db: Database connection or None; see ``commitPacket``.
-        table: Table override; see ``commitPacket``.
+        table: Table override; see ``commitPacket``. Defaults to
+            ``db.tablename``.
         **extra: Forwarded to ``commitPacket``.
 
     Returns:

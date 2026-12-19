@@ -56,7 +56,7 @@ def parserStageResult(_, msg, db=None, schema=None):
             InfluxDB handle) and a ``tablename`` attribute. Packets are
             only committed when this is not None. Defaults to None.
         schema: Unused; kept for compatibility when this is called as a
-            bound method by the consumer.
+            bound method by the consumer. Defaults to None.
     """
     # ts = hed['timestamp']
 
@@ -298,7 +298,7 @@ def parserPDU(_, msg, db=None, schema=None):
             InfluxDB handle) and a ``tablename`` attribute. The packet is
             only committed when this is not None. Defaults to None.
         schema: Unused; kept for compatibility when this is called as a
-            bound method by the consumer.
+            bound method by the consumer. Defaults to None.
     """
     # ts = hed['timestamp']
 

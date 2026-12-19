@@ -153,6 +153,7 @@ def makeManifest(mdir, htype='xx64', bsize=2**25,
         mdir: Directory to look for files.
         htype: Hashing function type. See the list of allowed values
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
+            Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
             or 33554432 bytes (a.k.a. 4 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.
@@ -268,6 +269,7 @@ def verifyFiles(mdir, htype='xx64', bsize=2**25,
         mdir: Directory to look for files.
         htype: Hashing function type. See the list of allowed values
             in :func:`dataservants.yvette.parseargs.setup_arguments`.
+            Defaults to ``'xx64'``.
         bsize: Hashing function bite size in bytes. Defaults to 2**25
             or 33554432 bytes (a.k.a. 4 MiB).
         filetype: Wildcard string to match files. Defaults to ``*.fits``.

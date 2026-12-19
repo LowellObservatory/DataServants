@@ -53,7 +53,7 @@ def parserLOlogs(hed, msg, db=None, badFWHM=100., schema=None):
             profile fit fails; matching lines are skipped.
             Defaults to 100.0.
         schema: Unused; required only for compatibility with the
-            consumer call signature.
+            consumer call signature. Defaults to None.
     """
     # ts = hed['timestamp']
     topic = os.path.basename(hed['destination'])
