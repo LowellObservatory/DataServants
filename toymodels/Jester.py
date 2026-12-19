@@ -8,13 +8,18 @@
 #
 #   @author: rhamilton
 
-"""Jester driver: a useful idiot.
+"""Jester driver: a useful idiot (retired example).
 
 Snooping AMQ consumer that subscribes to the DCT broker topics and
 records whatever it sees into the DCT InfluxDB database, using Iago's
 listener machinery. Mostly a debugging/snooping tool: the main loop
 has no real work of its own, since all the actual processing happens
 inside the listener.
+
+Retired from service and kept in ``toymodels`` as a reference for a
+minimal AMQ driver; it no longer runs as-is, because the hard-coded
+``DCTConsumer`` listener it builds no longer exists in
+``dataservants.iago``.
 """
 
 import os
